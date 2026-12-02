@@ -48,6 +48,7 @@ appsettings.Local.json
 # Claude Code yerel ayarları
 .claude/settings.local.json
 CLAUDE.local.md
+CLAUDE.md
 
 # Yerel veritabanı / docker verisi
 pgdata/
