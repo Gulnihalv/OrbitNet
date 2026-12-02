@@ -31,7 +31,7 @@ data/*
 !data/.gitkeep
 
 .claude
-.github
+
 # Gizli anahtarlar ve sertifikalar
 secrets.json
 appsettings.*.local.json
