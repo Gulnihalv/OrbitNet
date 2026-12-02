@@ -1,0 +1,70 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.log
+publish/
+
+# Node
+node_modules/
+web/dist/
+npm-debug.log*
+*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Veri (yalnızca .gitkeep takip edilir)
+data/*
+!data/.gitkeep
+
+.claude
+.github
+# Gizli anahtarlar ve sertifikalar
+secrets.json
+appsettings.*.local.json
+appsettings.Local.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+*.snk
+.aws/
+.azure/
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Yerel veritabanı / docker verisi
+pgdata/
+postgres-data/
+docker-compose.override.yml
+*.db
+*.sqlite*
+
+# Test, kapsam ve eval çıktıları
+coverage/
+coverage.*
+*.trx
+*.coverage
+eval/results/
+eval/*.out.json
+
+# Node ek
+.vite/
+.eslintcache
+*.local
