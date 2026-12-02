@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/OrbitNet.Core.Tests/OrbitNet.Core.Tests.csproj" />
     <Project Path="tests/OrbitNet.Eval/OrbitNet.Eval.csproj" />
+    <Project Path="tests/OrbitNet.Infrastructure.Tests/OrbitNet.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

@@ -4,9 +4,56 @@ Resmi .NET 10 dokümantasyonuna dayanan, Türkçe sorulara kaynaklı cevap veren
 
 ## Nasıl çalıştırılır
 
+Gereksinimler: .NET 10 SDK, Docker, [Ollama](https://ollama.com/download).
+
+### 1. Veritabanı (Postgres + pgvector)
+
 ```bash
-dotnet build
-dotnet test
+cp .env.example .env        # değerleri düzenle; .env commit edilmez
+docker compose up -d        # ilk açılışta "vector" eklentisi otomatik kurulur
+```
+
+### 2. Ollama (yerel, Docker'da değil)
+
+Docker, Mac'te GPU'ya (Metal) erişemediği için Ollama'yı yerel kur ve modeli çek:
+
+```bash
+brew install ollama         # ya da ollama.com/download
+ollama serve                # uygulama zaten çalışıyorsa gerekmez
+ollama pull qwen3:8b        # model adı: src/OrbitNet.Api/appsettings.Development.json -> Llm:Model
+```
+
+Başka bir model kullanmak için `Llm:Model` ayarını değiştir (dosyada ya da `dotnet user-secrets set "Llm:Model" "<model>"`).
+
+### 3. Gizli ayarlar
+
+Postgres bağlantı dizesi (şifre `.env` içindekiyle aynı olmalı):
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=orbitnet;Username=orbitnet;Password=<.env'deki şifre>" --project src/OrbitNet.Api
+```
+
+Anthropic (test ve demo için; `Llm:Provider` = `Anthropic`) kullanacaksan anahtarı yalnızca secrets'a yaz:
+
+```bash
+dotnet user-secrets set "Llm:ApiKey" "<anahtar>" --project src/OrbitNet.Api
+dotnet user-secrets set "Llm:Provider" "Anthropic" --project src/OrbitNet.Api
+```
+
+Yayında bunlar ortam değişkeni olarak verilir (`Llm__ApiKey`, `ConnectionStrings__Postgres`).
+
+### 4. Çalıştır
+
+```bash
+dotnet run --project src/OrbitNet.Api
+curl http://localhost:5005/health            # Postgres kontrolü
+curl http://localhost:5005/api/dev/llm-ping  # yalnızca Development: cevap, model ve süre
+```
+
+### Test
+
+```bash
+dotnet build && dotnet test   # veritabanı testleri için Docker çalışıyor olmalı (Testcontainers)
 ```
 
 ## Mimari
