@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OrbitNet.Api/OrbitNet.Api.csproj" />
+    <Project Path="src/OrbitNet.Core/OrbitNet.Core.csproj" />
+    <Project Path="src/OrbitNet.Indexer/OrbitNet.Indexer.csproj" />
+    <Project Path="src/OrbitNet.Infrastructure/OrbitNet.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrbitNet.Core.Tests/OrbitNet.Core.Tests.csproj" />
+    <Project Path="tests/OrbitNet.Eval/OrbitNet.Eval.csproj" />
+  </Folder>
+</Solution>
