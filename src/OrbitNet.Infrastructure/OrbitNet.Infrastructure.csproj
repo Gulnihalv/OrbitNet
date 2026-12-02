@@ -17,4 +17,8 @@
     <PackageReference Include="OllamaSharp" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Fakes\fake-chunks.json" />
+  </ItemGroup>
+
 </Project>

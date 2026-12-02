@@ -1,10 +1,12 @@
 using OrbitNet.Api.Endpoints;
+using OrbitNet.Infrastructure.Fakes;
 using OrbitNet.Infrastructure.Llm;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOrbitNetLlm(builder.Configuration);
+builder.Services.AddOrbitNetRag(builder.Configuration);
 
 var app = builder.Build();
 
