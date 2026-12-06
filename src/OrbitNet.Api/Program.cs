@@ -1,5 +1,5 @@
 using OrbitNet.Api.Endpoints;
-using OrbitNet.Infrastructure.Fakes;
+using OrbitNet.Infrastructure.Rag;
 using OrbitNet.Infrastructure.Llm;
 
 var builder = WebApplication.CreateBuilder(args);
