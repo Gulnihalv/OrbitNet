@@ -64,8 +64,7 @@ public sealed class EfDocsDocumentSourceTests : IDisposable
         var options = new EfDocsOptions
         {
             DocsRootPath = _docsRoot,
-            RepoRootPath = _tempRoot,
-            Version = "10.0"
+            RepoRootPath = _tempRoot
         };
 
         var source = new EfDocsDocumentSource(options, NullLogger<EfDocsDocumentSource>.Instance);
@@ -86,8 +85,8 @@ public sealed class EfDocsDocumentSourceTests : IDisposable
         Assert.Equal("https://learn.microsoft.com/en-us/ef/core/modeling", indexDoc.Url);
         Assert.Equal("Modeling Overview", indexDoc.Title);
         Assert.Equal(expectedSha, indexDoc.CommitSha);
-        Assert.Equal("ef-core", indexDoc.Product);
-        Assert.Equal("10.0", indexDoc.Version);
+        Assert.Equal("efcore", indexDoc.Product);
+        Assert.Equal("net10", indexDoc.Version);
 
         // z-filters.md kontrolü (Front matter, snippet genişletme ve çözülemeyen referans)
         var filtersDoc = docs[1];
@@ -105,6 +104,86 @@ public sealed class EfDocsDocumentSourceTests : IDisposable
         Assert.Equal(1, stats.CodeReferencesResolved);
         Assert.Equal(1, stats.CodeReferencesUnresolved);
         Assert.Single(stats.UnresolvedDetails);
+    }
+
+    [Fact]
+    public async Task ReadAsync_KeepsIndentationOfReferencesInsideLists()
+    {
+        WriteFile(Path.Combine(_docsRoot, "core", "Sample.cs"), "if (active)\n{\n    Run();\n}\n");
+        WriteFile(Path.Combine(_docsRoot, "core", "steps.md"), "1. Step\n\n   [!code-csharp[Main](Sample.cs)]\n\n2. Next");
+
+        var options = new EfDocsOptions { DocsRootPath = _docsRoot, RepoRootPath = _tempRoot };
+        var source = new EfDocsDocumentSource(options, NullLogger<EfDocsDocumentSource>.Instance);
+
+        var docs = new List<SourceDocument>();
+        await foreach (var doc in source.ReadAsync(CancellationToken.None))
+        {
+            docs.Add(doc);
+        }
+
+        Assert.Equal(
+            "1. Step\n\n   ```csharp\n   if (active)\n   {\n       Run();\n   }\n   ```\n\n2. Next",
+            Assert.Single(docs).Markdown);
+    }
+
+    [Fact]
+    public async Task ReadAsync_KeepsOnlyConfiguredWhatsNewFolder()
+    {
+        string[] files =
+        [
+            "core/what-is-new/ef-core-10.0/whatsnew.md",
+            "core/what-is-new/ef-core-11.0/whatsnew.md",
+            "core/what-is-new/ef-core-9.0/whatsnew.md",
+            "core/what-is-new/ef-core-2.1.md",
+            "core/what-is-new/index.md",
+            "core/querying/filters.md"
+        ];
+
+        foreach (var file in files)
+        {
+            WriteFile(Path.Combine(_docsRoot, file), "# Title");
+        }
+
+        var (_, docs) = await ReadAllAsync();
+
+        Assert.Equal(
+            ["core/querying/filters.md", "core/what-is-new/ef-core-10.0/whatsnew.md"],
+            docs.Select(d => d.Path));
+    }
+
+    [Fact]
+    public async Task ReadAsync_ExpandsIncludesAndCountsUnresolvedOnes()
+    {
+        WriteFile(Path.Combine(_docsRoot, "core", "includes", "warning.md"), "---\ntitle: an include file\n---\n> [!WARNING]\n> Text\n");
+        WriteFile(
+            Path.Combine(_docsRoot, "core", "page.md"),
+            "- Item\n\n  [!INCLUDE [w](~/core/includes/warning.md)]\n\n[!INCLUDE [x](includes/missing.md)]");
+
+        var (source, docs) = await ReadAllAsync();
+
+        Assert.Equal(
+            "- Item\n\n  > [!WARNING]\n  > Text\n\n[!INCLUDE [x](includes/missing.md)]",
+            Assert.Single(docs).Markdown);
+
+        var stats = source.LastRunStats;
+        Assert.Equal(2, stats.IncludesFound);
+        Assert.Equal(1, stats.IncludesResolved);
+        Assert.Equal(1, stats.IncludesUnresolved);
+        Assert.Single(stats.UnresolvedDetails);
+    }
+
+    private async Task<(EfDocsDocumentSource Source, List<SourceDocument> Docs)> ReadAllAsync()
+    {
+        var options = new EfDocsOptions { DocsRootPath = _docsRoot, RepoRootPath = _tempRoot };
+        var source = new EfDocsDocumentSource(options, NullLogger<EfDocsDocumentSource>.Instance);
+
+        var docs = new List<SourceDocument>();
+        await foreach (var doc in source.ReadAsync(CancellationToken.None))
+        {
+            docs.Add(doc);
+        }
+
+        return (source, docs);
     }
 
     private static void WriteFile(string fullPath, string content)

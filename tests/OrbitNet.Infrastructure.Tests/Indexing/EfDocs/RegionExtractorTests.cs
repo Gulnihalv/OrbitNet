@@ -139,6 +139,51 @@ public sealed class RegionExtractorTests
     }
 
     [Fact]
+    public void Extract_CommentTag_ReturnsDedentedContentBetweenTags()
+    {
+        const string code = """
+            var builder = 0;
+                // <snippet_1>
+                var a = 1;
+                    var b = 2;
+                // </snippet_1>
+            var c = 3;
+            """;
+
+        var result = RegionExtractor.Extract(code, "snippet_1");
+
+        Assert.Equal("var a = 1;\n    var b = 2;", result);
+    }
+
+    [Fact]
+    public void Extract_NestedCommentTags_RemovesInnerMarkers()
+    {
+        const string code = """
+            // <outer>
+            var a = 1;
+            // <inner>
+            var b = 2;
+            // </inner>
+            // </outer>
+            """;
+
+        var result = RegionExtractor.Extract(code, "outer");
+
+        Assert.Equal("var a = 1;\nvar b = 2;", result);
+    }
+
+    [Fact]
+    public void Extract_UnclosedCommentTag_ReturnsNull()
+    {
+        const string code = """
+            // <snippet_1>
+            var a = 1;
+            """;
+
+        Assert.Null(RegionExtractor.Extract(code, "snippet_1"));
+    }
+
+    [Fact]
     public void ExtractRange_SingleLine_ReturnsExpectedLine()
     {
         var lines = Enumerable.Range(1, 25).Select(i => $"    line {i}");

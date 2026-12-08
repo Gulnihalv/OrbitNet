@@ -53,4 +53,15 @@ public sealed class CodeReferenceParserTests
     {
         Assert.Equal(expected, CodeReferenceParser.LooksLikeCodeReference(line));
     }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("")]
+    [InlineData("5-")]
+    [InlineData("-5")]
+    [InlineData("1-3,7-9")]
+    public void Parse_ReturnsNullWhenRangeCannotBeRead(string range)
+    {
+        Assert.Null(CodeReferenceParser.Parse($"[!code-csharp[Main](Sample.cs?range={range})]"));
+    }
 }
