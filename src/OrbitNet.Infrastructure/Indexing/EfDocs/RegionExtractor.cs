@@ -1,8 +1,14 @@
+using System.Text.RegularExpressions;
+
 namespace OrbitNet.Infrastructure.Indexing.EfDocs;
 
-public static class RegionExtractor
+public static partial class RegionExtractor
 {
-    public static string? Extract(string fileContent, string regionName)
+    // Önce "#region ad" aranır; bulunamazsa "// <ad>" ... "// </ad>" yorum etiketlerine bakılır
+    public static string? Extract(string fileContent, string regionName) =>
+        ExtractRegion(fileContent, regionName) ?? ExtractTag(fileContent, regionName);
+
+    private static string? ExtractRegion(string fileContent, string regionName)
     {
         using var reader = new StringReader(fileContent);
 
@@ -56,6 +62,51 @@ public static class RegionExtractor
         TrimEmptyEdgeLines(lines);
         return lines.Count > 0 ? Dedent(lines) : null;
     }
+
+    private static string? ExtractTag(string fileContent, string tagName)
+    {
+        using var reader = new StringReader(fileContent);
+
+        var lines = new List<string>();
+        var found = false;
+
+        while (reader.ReadLine() is { } line)
+        {
+            var trimmed = line.Trim();
+            var marker = TagMarkerRegex().Match(trimmed);
+
+            if (marker.Success)
+            {
+                if (marker.Groups["name"].Value == tagName)
+                {
+                    var isClosing = marker.Groups["close"].Success;
+                    if (found && isClosing)
+                    {
+                        TrimEmptyEdgeLines(lines);
+                        return lines.Count > 0 ? Dedent(lines) : null;
+                    }
+
+                    found |= !isClosing;
+                }
+
+                // İşaret satırları (iç içe olanlar dahil) çıktıya girmez
+                continue;
+            }
+
+            if (found
+                && !trimmed.StartsWith("#region", StringComparison.Ordinal)
+                && !trimmed.StartsWith("#endregion", StringComparison.Ordinal))
+            {
+                lines.Add(line);
+            }
+        }
+
+        // Açılış ya da kapanış etiketi yok
+        return null;
+    }
+
+    [GeneratedRegex(@"^//\s*<(?<close>/)?(?<name>[\w.-]+)>$")]
+    private static partial Regex TagMarkerRegex();
 
     public static string? ExtractRange(
         string fileContent,
