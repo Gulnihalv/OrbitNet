@@ -12,8 +12,15 @@ public sealed class EfDocsOptions
 
     public string Repo { get; init; } = "dotnet/EntityFramework.Docs";
     public string BaseUrl { get; init; } = "https://learn.microsoft.com/en-us/ef";
-    public string? Product { get; init; } = "ef-core";
-    public string? Version { get; init; }
+    public string? Product { get; init; } = "efcore";
+    /// <summary>API isteğindeki "version" ile aynı olmalı; retrieval bu değere göre süzer.</summary>
+    public string? Version { get; init; } = "net10";
+
+    /// <summary>
+    /// core/what-is-new altında alınan tek sürüm klasörü; diğer her şey (eski sürümler, önizlemeler, genel sayfalar) atlanır.
+    /// Glob hariç tutmaları "biri dışında hepsi" diyemediği için ayrı bir süzgeçtir.
+    /// </summary>
+    public string WhatsNewFolder { get; init; } = "ef-core-10.0";
 
     public string[] IncludePatterns { get; init; } = ["core/**/*.md"];
 

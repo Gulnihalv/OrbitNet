@@ -48,7 +48,7 @@ public static partial class CodeReferenceParser
         return ParseTarget(lang, target, explicitRange);
     }
 
-    private static CodeReference ParseTarget(string lang, string target, string? explicitRange)
+    private static CodeReference? ParseTarget(string lang, string target, string? explicitRange)
     {
         string? regionName = null;
         var workingTarget = target;
@@ -79,7 +79,14 @@ public static partial class CodeReferenceParser
             path = workingTarget;
         }
 
-        var parsedRange = ParseRange(queryRange ?? explicitRange);
+        var rangeValue = queryRange ?? explicitRange;
+        var parsedRange = ParseRange(rangeValue);
+
+        // Range verilmiş ama okunamamışsa dosyanın tamamını almak yerine referans çözülemedi sayılır
+        if (rangeValue is not null && parsedRange is null)
+        {
+            return null;
+        }
 
         return new CodeReference(
             lang,
@@ -117,7 +124,7 @@ public static partial class CodeReferenceParser
             return null;
         }
 
-        var parts = rangeValue.Split('-', 2, StringSplitOptions.RemoveEmptyEntries);
+        var parts = rangeValue.Split('-', 2);
         if (parts.Length == 1 && int.TryParse(parts[0], out var singleLine)) // eğer range için tek satır verilmişse
         {
             return (singleLine, singleLine);
