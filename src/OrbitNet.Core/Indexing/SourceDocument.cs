@@ -2,8 +2,12 @@ namespace OrbitNet.Core.Indexing;
 
 public sealed record SourceDocument(
     string Repo,
-    string Path,
+    string Path, // doküman köküne göre göreli
     string Url,
     string Title,
-    string RawMarkdown,
-    string CommitSha);
+    string Markdown,
+    string CommitSha,
+    string? Description,
+    string? Product,
+    string? Version
+);
