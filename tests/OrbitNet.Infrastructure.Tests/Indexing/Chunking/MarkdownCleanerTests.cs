@@ -1,0 +1,108 @@
+using OrbitNet.Infrastructure.Indexing.Chunking;
+using Xunit;
+
+namespace OrbitNet.Infrastructure.Tests.Indexing.Chunking;
+
+public sealed class MarkdownCleanerTests
+{
+    [Fact]
+    public void Clean_RemovesAnchorTags()
+    {
+        const string input = """
+            <a name="column-types"></a>
+            <a id='alt-anchor' />
+
+            ## Column data types
+            """;
+
+        var result = MarkdownCleaner.Clean(input);
+
+        Assert.Equal("## Column data types", result);
+    }
+
+    [Fact]
+    public void Clean_ConvertsTabHeadingsAndRemovesTabSeparator()
+    {
+        const string input = """
+            # [Fluent API](#tab/fluent-api)
+
+            Configure with Fluent API.
+
+            # [Data Annotations](#tab/data-annotations)
+
+            Configure with attributes.
+
+            ***
+            """;
+
+        var result = MarkdownCleaner.Clean(input);
+
+        const string expected = """
+            Fluent API:
+
+            Configure with Fluent API.
+
+            Data Annotations:
+
+            Configure with attributes.
+            """;
+
+        Assert.Equal(expected.ReplaceLineEndings("\n"), result);
+    }
+
+    [Fact]
+    public void Clean_SimplifiesXrefLinksAndTags()
+    {
+        const string input = """
+            Use [EntityTypeBuilder](xref:Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder)
+            with <xref:Microsoft.EntityFrameworkCore.DbContext?displayProperty=nameWithType>.
+            """;
+
+        var result = MarkdownCleaner.Clean(input);
+
+        Assert.Equal("Use EntityTypeBuilder\nwith DbContext.", result);
+    }
+
+    [Fact]
+    public void Clean_DoesNotModifyContentInsideCodeBlocks()
+    {
+        const string input = """
+            Text with [DbContext](xref:Microsoft.EntityFrameworkCore.DbContext).
+
+            ```html
+            <a name="keep-me"></a>
+            # [Not a Tab](#tab/example)
+            <xref:Keep.This.Intact>
+            ***
+            ```
+            """;
+
+        var result = MarkdownCleaner.Clean(input);
+
+        Assert.Contains("Text with DbContext.", result);
+        Assert.Contains("<a name=\"keep-me\"></a>", result);
+        Assert.Contains("# [Not a Tab](#tab/example)", result);
+        Assert.Contains("<xref:Keep.This.Intact>", result);
+        Assert.Contains("***", result);
+    }
+
+    [Fact]
+    public void Clean_CollapsesExcessiveNewlines()
+    {
+        const string input = "Paragraph 1\n\n\n\n\nParagraph 2";
+
+        var result = MarkdownCleaner.Clean(input);
+
+        Assert.Equal("Paragraph 1\n\nParagraph 2", result);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   \n\t  ")]
+    public void Clean_EmptyOrWhitespace_ReturnsEmptyString(string input)
+    {
+        var result = MarkdownCleaner.Clean(input);
+
+        Assert.Equal(string.Empty, result);
+    }
+}
