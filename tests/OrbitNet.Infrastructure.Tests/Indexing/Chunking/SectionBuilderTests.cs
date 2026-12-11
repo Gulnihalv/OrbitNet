@@ -146,4 +146,68 @@ public sealed class SectionBuilderTests
         Assert.Equal(0, sections[0].Level);
         Assert.Contains("Preamble text", sections[0].RawMarkdown);
     }
+
+    [Fact]
+    public void Build_HtmlCommentBlocksWithCode_AreExcludedFromSectionBody()
+    {
+        const string markdown = """
+            ## Many-to-many
+    
+            Visible intro paragraph.
+    
+            <!--
+            ```csharp
+            public class HiddenPost { }
+            public class HiddenTag { }
+            ```
+            -->
+    
+            ```csharp
+            public class VisiblePost { }
+            ```
+            """;
+    
+        var sections = Build(markdown);
+    
+        Assert.Single(sections);
+        Assert.Contains("Visible intro paragraph.", sections[0].RawMarkdown);
+        Assert.Contains("public class VisiblePost { }", sections[0].RawMarkdown);
+        Assert.DoesNotContain("HiddenPost", sections[0].RawMarkdown);
+        Assert.DoesNotContain("<!--", sections[0].RawMarkdown);
+    }
+
+    [Fact]
+    public void Build_InlineAnchorInsideParagraph_DoesNotBleedIntoNextHeading()
+    {
+        const string markdown = """
+            # Overview
+    
+            <a name="paragraph-anchor"></a> This anchor marks a paragraph, not the next heading.
+    
+            ## Next Section
+    
+            Section body.
+            """;
+    
+        var sections = Build(markdown);
+    
+        Assert.Equal(2, sections.Count);
+        Assert.Equal("next-section", sections[1].Anchor);
+    }
+    
+    [Fact]
+    public void Build_HeadingWithInlineMarkdown_StripsFormattingInHeadingPath()
+    {
+        const string markdown = """
+            # Using `DbContext` **pooling**
+    
+            Body text.
+            """;
+    
+        var sections = Build(markdown);
+    
+        Assert.Single(sections);
+        Assert.Equal(["Using DbContext pooling"], sections[0].HeadingPath);
+        Assert.Equal("using-dbcontext-pooling", sections[0].Anchor);
+    }
 }
