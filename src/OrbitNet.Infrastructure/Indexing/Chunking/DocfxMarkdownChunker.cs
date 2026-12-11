@@ -42,7 +42,7 @@ public sealed class DocfxMarkdownChunker : IChunker
             }
 
             var contentType = ContentTypeClassifier.Classify(cleanedText);
-            var headingPath = string.Join(" > ", section.HeadingPath);
+            var headingPath = section.HeadingPath.Count > 0 ? string.Join(" > ", section.HeadingPath) : document.Title;
             var sectionAnchor = section.Anchor ?? string.Empty;
 
             drafts.Add(new ChunkDraft(

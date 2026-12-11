@@ -120,6 +120,27 @@ public sealed class DocfxMarkdownChunkerTests
         }
     }
 
+    [Fact]
+    public void Chunk_LongPreambleBeforeFirstHeading_UsesDocumentTitleAsHeadingPath()
+    {
+        var longPreamble = new string('x', 250);
+        var markdown = $"""
+            {longPreamble}
+    
+            # First Heading
+    
+            Body text.
+            """;
+    
+        var doc = CreateDocument("core/overview.md", markdown);
+    
+        var chunks = _chunker.Chunk(doc).ToList();
+    
+        Assert.Equal(2, chunks.Count);
+        Assert.Equal("Test Document", chunks[0].HeadingPath);
+        Assert.Equal("First Heading", chunks[1].HeadingPath);
+    }
+
     private static SourceDocument CreateDocument(string path, string markdown) => new(
         Repo: "dotnet/EntityFramework.Docs",
         Path: path,
