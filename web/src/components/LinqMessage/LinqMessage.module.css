@@ -1,0 +1,101 @@
+.message {
+    display: flex;
+    gap: var(--space-14);
+    align-items: flex-start;
+}
+.avatar {
+    flex: none;
+}
+.body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+}
+.voice {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--kum-sarisi);
+}
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    min-height: 56px;
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-4) var(--radius-16) var(--radius-16) var(--radius-16);
+    padding: var(--space-18) var(--space-20);
+    font-size: 15px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+.card :is(p, ul, ol, pre, h1, h2, h3, h4) {
+    margin: 0;
+}
+.card :is(h1, h2, h3, h4) {
+    font-size: 16px;
+}
+.card a {
+    color: var(--krem-100);
+}
+.card a[href^='#'] {
+    color: var(--uzerine-murekkep);
+}
+.card code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background: var(--uzay-800);
+    padding: 2px var(--space-6);
+    border-radius: var(--radius-4);
+}
+.card pre {
+    background: var(--uzay-900);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-10);
+    padding: var(--space-14) var(--space-16);
+    line-height: 1.6;
+    color: var(--krem-200);
+    white-space: pre-wrap;
+}
+.card pre code {
+    background: transparent;
+    padding: 0;
+}
+.card table {
+    border-collapse: collapse;
+}
+.card :is(th, td) {
+    border: 1px solid var(--cizgi-500);
+    padding: var(--space-4) var(--space-8);
+}
+.card[data-streaming]:empty::after,
+.card[data-streaming] > :last-child::after {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: var(--sinyal-turuncu);
+    margin-left: var(--space-4);
+    vertical-align: -2px;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+}
+@media (max-width: 720px) {
+    .message {
+        gap: var(--space-8);
+    }
+    .avatar {
+        width: 32px;
+        height: 32px;
+    }
+    .card {
+        padding: var(--space-14) var(--space-16);
+    }
+}

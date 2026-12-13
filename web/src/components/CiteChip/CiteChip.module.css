@@ -1,0 +1,10 @@
+.cite {
+    display: inline-block;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--uzerine-murekkep);
+    background: var(--yaprak-yesil);
+    border-radius: var(--radius-4);
+    padding: 1px var(--space-6);
+    text-decoration: none;
+}

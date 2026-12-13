@@ -59,6 +59,11 @@ jobs:
         working-directory: web
         run: npm run lint --if-present
 
+      - name: Test
+        if: steps.detect.outputs.exists == 'true'
+        working-directory: web
+        run: npm test
+
       - name: Build
         if: steps.detect.outputs.exists == 'true'
         working-directory: web

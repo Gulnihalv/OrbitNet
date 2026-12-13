@@ -1,0 +1,38 @@
+.toast {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-10);
+    width: 240px;
+    background: var(--uzay-700);
+    border: 1px solid var(--yaprak-yesil);
+    border-radius: var(--radius-18);
+    padding: var(--space-18);
+    box-shadow: var(--shadow-bildirim);
+    animation: enter 200ms ease-out;
+}
+.title {
+    font-family: var(--font-pixel);
+    font-size: 22px;
+    color: var(--yaprak-yesil);
+}
+.note {
+    font-size: 13px;
+    color: var(--krem-400);
+    text-align: center;
+}
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .toast {
+        animation: none;
+    }
+}

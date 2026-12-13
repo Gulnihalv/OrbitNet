@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="44" height="44" role="img" aria-label="Linq">
+<line x1="22" y1="4" x2="22" y2="11" stroke="#c9b99f" stroke-width="2"></line>
+<circle cx="22" cy="4" r="3" fill="#e8603f"></circle>
+<rect x="7" y="11" width="30" height="24" rx="9" fill="#f2e4c4"></rect>
+<rect x="12" y="17" width="20" height="11" rx="5" fill="#2b2425"></rect>
+<circle cx="18" cy="22.5" r="2.2" fill="#a9cf8c"></circle>
+<circle cx="26" cy="22.5" r="2.2" fill="#a9cf8c"></circle>
+<rect x="14" y="36" width="16" height="5" rx="2.5" fill="#5b8fbf"></rect>
+</svg>

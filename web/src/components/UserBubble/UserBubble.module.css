@@ -1,0 +1,11 @@
+.bubble {
+    align-self: flex-end;
+    max-width: 78%;
+    background: var(--uzay-600);
+    border-radius: var(--radius-16) var(--radius-16) var(--radius-4) var(--radius-16);
+    padding: var(--space-14) var(--space-18);
+    font-size: 15px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
