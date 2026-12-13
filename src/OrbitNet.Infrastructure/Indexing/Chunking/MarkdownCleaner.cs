@@ -10,9 +10,6 @@ public static partial class MarkdownCleaner
     [GeneratedRegex(@"^\s*#{1,6}\s+\[([^\]]+)\]\(#tab/[^)]+\)\s*$", RegexOptions.Multiline)]
     private static partial Regex TabHeadingRegex();
 
-    [GeneratedRegex(@"^\s*\*{3}\s*$", RegexOptions.Multiline)]
-    private static partial Regex ThematicBreakRegex();
-
     [GeneratedRegex(@"\[([^\]]+)\]\(xref:[^)]+\)", RegexOptions.IgnoreCase)]
     private static partial Regex CrossReferenceRegex();
 
@@ -21,6 +18,12 @@ public static partial class MarkdownCleaner
 
     [GeneratedRegex(@"\n{3,}")]
     private static partial Regex ExcessiveNewlinesRegex();
+
+    [GeneratedRegex(@"^\s*(?:\*{3,}|-{3,})\s*$", RegexOptions.Multiline)]
+    private static partial Regex ThematicBreakRegex();
+
+    [GeneratedRegex(@"</?nobr\s*>", RegexOptions.IgnoreCase)]
+    private static partial Regex NobrTagRegex();
 
     public static string Clean(string markdown)
     {
@@ -57,6 +60,7 @@ public static partial class MarkdownCleaner
         cleaned = TabHeadingRegex().Replace(cleaned, "$1:");
         cleaned = ThematicBreakRegex().Replace(cleaned, string.Empty);
         cleaned = CrossReferenceRegex().Replace(cleaned, "$1");
+        cleaned = NobrTagRegex().Replace(cleaned, string.Empty);
         cleaned = CrossReferenceTagRegex().Replace(cleaned, m =>
         {
             var value = m.Groups[1].Value;

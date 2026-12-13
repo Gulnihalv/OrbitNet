@@ -1,13 +1,14 @@
 using System.Text.RegularExpressions;
 using OrbitNet.Core.Indexing;
 using OrbitNet.Infrastructure.Indexing.Chunking;
+using OrbitNet.Infrastructure.Text;
 using Xunit;
 
 namespace OrbitNet.Infrastructure.Tests.Indexing.Chunking;
 
 public sealed class DocfxMarkdownChunkerTests
 {
-    private readonly DocfxMarkdownChunker _chunker = new(new ChunkingOptions { ShortIntroThreshold = 200 });
+    private readonly DocfxMarkdownChunker _chunker = new(new ChunkingOptions { ShortIntroThreshold = 200 }, new ApproximateTokenCounter());
 
     [Fact]
     public void Chunk_ComplexDocfxDocument_ProducesCleanOrderedChunksWithoutSplittingCodeBlocks()

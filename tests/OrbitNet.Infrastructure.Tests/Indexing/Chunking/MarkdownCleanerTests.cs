@@ -105,4 +105,24 @@ public sealed class MarkdownCleanerTests
 
         Assert.Equal(string.Empty, result);
     }
+
+    [Fact]
+    public void Clean_RemovesNobrTagsAndDashThematicBreaks_PreservesTableSeparators()
+    {
+        const string input = """
+            | Option | Description |
+            |:-------|:------------|
+            | <nobr>`-o`</nobr> | Output directory |
+    
+            ---
+            """;
+    
+        var result = MarkdownCleaner.Clean(input);
+    
+        Assert.DoesNotContain("<nobr>", result);
+        Assert.DoesNotContain("</nobr>", result);
+        Assert.Contains("| `-o` | Output directory |", result);
+        Assert.Contains("|:-------|:------------|", result);
+        Assert.False(result.EndsWith("---", StringComparison.Ordinal));
+    }
 }
