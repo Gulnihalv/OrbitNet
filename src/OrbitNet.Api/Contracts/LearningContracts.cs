@@ -3,7 +3,13 @@ using System.Text.Json.Serialization;
 namespace OrbitNet.Api.Contracts;
 
 public sealed record ChapterSummary(
-    int Ordinal, string Slug, string Title, string? UnlockRule, ChapterProgressResponse? Progress);
+    int Ordinal,
+    string Slug,
+    string Title,
+    string? UnlockRule,
+    int TaskCount,
+    int TasksCompleted,
+    ChapterProgressResponse? Progress);
 
 public sealed record ChapterDetail(
     int Ordinal,
@@ -12,10 +18,33 @@ public sealed record ChapterDetail(
     string IntroText,
     string OutroText,
     string? UnlockRule,
-    IReadOnlyList<ChapterSectionResponse> Sections,
+    IReadOnlyList<ChapterTaskResponse> Tasks,
     ChapterProgressResponse? Progress);
 
-public sealed record ChapterSectionResponse(string Url, string SectionAnchor);
+public sealed record ChapterTaskResponse(
+    string Key,
+    string Goal,
+    string Summary,
+    string Url,
+    string SectionAnchor,
+    IReadOnlyList<string> StarterQuestions,
+    ExerciseResponse Exercise,
+    TaskProgressResponse? Progress);
+
+/// <summary>Kabul edilen cevaplar, ipuçları ve çözüm burada yer almaz.</summary>
+public sealed record ExerciseResponse(string Prompt, string Code, int HintCount);
+
+public sealed record TaskProgressResponse(string Status, int HintsUsed, bool SolutionRevealed);
+
+public sealed record TaskCheckRequest(string? Answer);
+
+public sealed record TaskCheckResponse(bool Correct);
+
+/// <summary><c>Index</c> 0'dan başlar; ipucu sayısına eşitse çözüm istenmiş olur.</summary>
+public sealed record TaskHintRequest([property: JsonRequired] int Index);
+
+/// <summary><c>Answer</c> yalnızca çözümde doludur.</summary>
+public sealed record TaskHintResponse(string Text, bool IsSolution, string? Answer);
 
 public sealed record ChapterProgressResponse(
     string Status, int BestScore, bool QuizPassed, DateTimeOffset? CompletedAt);

@@ -30,7 +30,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 }
 
 /// <summary>API uçları; sahte RAG hattı ve gerçek Postgres ile.</summary>
-public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
+public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
     private const string FirstChapter = "ef-core-dbcontext";
 
@@ -354,37 +354,6 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
     }
 
     [Fact]
-    public async Task Me_ReturnsOverallCommunicationLevel()
-    {
-        await using var factory = CreateFactory();
-        using var client = factory.CreateClient();
-        await ResetProgressAsync(factory);
-
-        var before = (await client.GetFromJsonAsync<JsonElement>("/api/me")).GetProperty("communicationLevel");
-        Assert.Equal(0, before.GetProperty("current").GetInt32());
-        Assert.Equal(3, before.GetProperty("max").GetInt32());
-
-        // Bölüm tamamlama 0.5.2'de gelecek; tamamlanmış satır elle eklenir.
-        await using (var scope = factory.Services.CreateAsyncScope())
-        {
-            var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
-            var userId = (await client.GetFromJsonAsync<JsonElement>("/api/me")).GetProperty("id").GetGuid();
-            db.UserChapterProgress.Add(new UserChapterProgress
-            {
-                UserId = userId,
-                ChapterId = db.Chapters.Single(c => c.Slug == FirstChapter).Id,
-                Status = "completed",
-                CompletedAt = DateTimeOffset.UtcNow,
-            });
-            await db.SaveChangesAsync();
-        }
-
-        var after = (await client.GetFromJsonAsync<JsonElement>("/api/me")).GetProperty("communicationLevel");
-        Assert.Equal(1, after.GetProperty("current").GetInt32());
-        await ResetProgressAsync(factory);
-    }
-
-    [Fact]
     public async Task Conversations_AreListedNewestFirst_WithPaging_AndOnlyOwn()
     {
         await using var factory = CreateFactory();
@@ -459,7 +428,7 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
         var chapters = await client.GetFromJsonAsync<JsonElement>("/api/chapters");
         Assert.Equal(3, chapters.GetArrayLength());
         var chapter = await client.GetFromJsonAsync<JsonElement>($"/api/chapters/{FirstChapter}");
-        Assert.Equal(3, chapter.GetProperty("sections").GetArrayLength());
+        Assert.Equal(3, chapter.GetProperty("tasks").GetArrayLength());
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/chapters/yok")).StatusCode);
 
         var stats = await client.GetFromJsonAsync<JsonElement>("/api/stats");
@@ -498,7 +467,8 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
         Assert.Subset(paths, new HashSet<string>
         {
             "/api/chat", "/api/conversations/{id}", "/api/chapters", "/api/chapters/{slug}", "/api/quizzes",
-            "/api/quizzes/{id}/answers", "/api/conversations", "/api/me", "/api/me/progress", "/api/messages/{id}/feedback", "/api/stats",
+            "/api/quizzes/{id}/answers", "/api/conversations",
+            "/api/chapters/{slug}/tasks/{key}/check", "/api/chapters/{slug}/tasks/{key}/hints", "/api/me", "/api/me/progress", "/api/messages/{id}/feedback", "/api/stats",
         });
         var schemas = document.GetProperty("components").GetProperty("schemas");
         Assert.True(schemas.TryGetProperty("ChatStreamEvents", out _));
@@ -602,7 +572,9 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
     private static async Task ResetProgressAsync(WebApplicationFactory<Program> factory)
     {
         await using var scope = factory.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>().UserChapterProgress.ExecuteDeleteAsync();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+        await db.UserTaskProgress.ExecuteDeleteAsync();
+        await db.UserChapterProgress.ExecuteDeleteAsync();
     }
 
     /// <summary>Production'da migration ve seed çalışmadığı için veri önce Development ile hazırlanır.</summary>

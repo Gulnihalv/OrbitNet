@@ -74,27 +74,55 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                     b.ToTable("chapters", (string)null);
                 });
 
-            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.ChapterSection", b =>
+            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.ChapterTask", b =>
                 {
                     b.Property<int>("ChapterId")
                         .HasColumnType("integer")
                         .HasColumnName("chapter_id");
 
-                    b.Property<string>("Url")
+                    b.Property<string>("Key")
                         .HasColumnType("text")
-                        .HasColumnName("url");
+                        .HasColumnName("key");
+
+                    b.Property<JsonElement>("Exercise")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("exercise");
+
+                    b.Property<string>("Goal")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("goal");
+
+                    b.Property<int>("Ordinal")
+                        .HasColumnType("integer")
+                        .HasColumnName("ordinal");
 
                     b.Property<string>("SectionAnchor")
+                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("section_anchor");
 
-                    b.HasKey("ChapterId", "Url", "SectionAnchor")
-                        .HasName("pk_chapter_sections");
+                    b.Property<JsonElement>("StarterQuestions")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("starter_questions");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("summary");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("url");
+
+                    b.HasKey("ChapterId", "Key")
+                        .HasName("pk_chapter_tasks");
 
                     b.HasIndex("ChapterId")
-                        .HasDatabaseName("ix_chapter_sections_chapter_id");
+                        .HasDatabaseName("ix_chapter_tasks_chapter_id");
 
-                    b.ToTable("chapter_sections", (string)null);
+                    b.ToTable("chapter_tasks", (string)null);
                 });
 
             modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.Chunk", b =>
@@ -797,6 +825,46 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                     b.ToTable("user_chapter_progress", (string)null);
                 });
 
+            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.UserTaskProgress", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("ChapterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("chapter_id");
+
+                    b.Property<string>("TaskKey")
+                        .HasColumnType("text")
+                        .HasColumnName("task_key");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<int>("HintsUsed")
+                        .HasColumnType("integer")
+                        .HasColumnName("hints_used");
+
+                    b.Property<bool>("SolutionRevealed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("solution_revealed");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("UserId", "ChapterId", "TaskKey")
+                        .HasName("pk_user_task_progress");
+
+                    b.HasIndex("ChapterId", "TaskKey")
+                        .HasDatabaseName("ix_user_task_progress_chapter_id_task_key");
+
+                    b.ToTable("user_task_progress", (string)null);
+                });
+
             modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.XpEvent", b =>
                 {
                     b.Property<long>("Id")
@@ -838,14 +906,14 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                     b.ToTable("xp_events", (string)null);
                 });
 
-            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.ChapterSection", b =>
+            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.ChapterTask", b =>
                 {
                     b.HasOne("OrbitNet.Infrastructure.Data.Entities.Chapter", null)
-                        .WithMany("Sections")
+                        .WithMany("Tasks")
                         .HasForeignKey("ChapterId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_chapter_sections_chapters_chapter_id");
+                        .HasConstraintName("fk_chapter_tasks_chapters_chapter_id");
                 });
 
             modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.Chunk", b =>
@@ -1006,6 +1074,23 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                         .HasConstraintName("fk_user_chapter_progress_users_user_id");
                 });
 
+            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.UserTaskProgress", b =>
+                {
+                    b.HasOne("OrbitNet.Infrastructure.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_task_progress_users_user_id");
+
+                    b.HasOne("OrbitNet.Infrastructure.Data.Entities.ChapterTask", null)
+                        .WithMany()
+                        .HasForeignKey("ChapterId", "TaskKey")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_task_progress_chapter_tasks_chapter_id_task_key");
+                });
+
             modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.XpEvent", b =>
                 {
                     b.HasOne("OrbitNet.Infrastructure.Data.Entities.User", null)
@@ -1018,7 +1103,7 @@ namespace OrbitNet.Infrastructure.Data.Migrations
 
             modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.Chapter", b =>
                 {
-                    b.Navigation("Sections");
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }
