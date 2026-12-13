@@ -110,6 +110,61 @@ public sealed class DocfxMarkdownChunkerTests
         AssertNoBrokenCodeFences(chunks);
     }
 
+    [Fact]
+    public void Chunk_ExcludedHeading_SkipsSectionAndSubsectionsAndCountsThem()
+    {
+        // Kısa giriş birleştirmesine takılmaması için eşikten (200) uzun gövde
+        var longBody = new string('x', 250);
+        var markdown = $"""
+            ## Overview
+
+            Kept content.
+
+            ## See also
+
+            {longBody}
+
+            ### Related articles
+
+            Excluded child content.
+
+            ## Usage
+
+            Also kept content.
+            """;
+
+        var chunks = _chunker.Chunk(CreateDocument("core/overview.md", markdown)).ToList();
+
+        Assert.Equal(["Overview", "Usage"], chunks.Select(c => c.HeadingPath));
+        Assert.Equal([0, 1], chunks.Select(c => c.Ordinal));
+        Assert.Equal(2, _chunker.LastDocumentExcludedCount);
+
+        // Sayaç her dokümanda sıfırlanmalı
+        _ = _chunker.Chunk(CreateDocument("core/other.md", "## Overview\n\nContent.")).ToList();
+        Assert.Equal(0, _chunker.LastDocumentExcludedCount);
+    }
+
+    [Fact]
+    public void Chunk_ShortSectionBeforeExcludedSubsection_KeepsParentContent()
+    {
+        const string markdown = """
+            ## Usage
+
+            Call SaveChanges to persist the data.
+
+            ### See also
+
+            Excluded content.
+            """;
+
+        var chunks = _chunker.Chunk(CreateDocument("core/usage.md", markdown)).ToList();
+
+        var chunk = Assert.Single(chunks);
+        Assert.Equal("Usage", chunk.HeadingPath);
+        Assert.Contains("Call SaveChanges to persist the data.", chunk.Content);
+        Assert.DoesNotContain("Excluded content.", chunk.Content);
+    }
+
     private static void AssertNoBrokenCodeFences(IEnumerable<ChunkDraft> chunks)
     {
         foreach (var chunk in chunks)

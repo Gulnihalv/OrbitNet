@@ -89,4 +89,26 @@ public sealed class SectionSplitterTests
             Assert.Equal("current-providers", s.Anchor);
         });
     }
+
+    [Fact]
+    public void Split_ShortDescriptionFollowedByLargeCodeBlock_KeepsThemTogether()
+    {
+        var intro = string.Join(' ', Enumerable.Repeat("Entity Framework Core maps domain classes to relational tables.", 3));
+        const string description = "Configure the entity as follows:";
+        var codeLines = Enumerable.Range(1, 40)
+            .Select(i => $"    public string Property{i} {{ get; set; }} = string.Empty;");
+        var largeCodeBlock = $"```csharp\npublic class LargeEntity\n{{\n{string.Join("\n", codeLines)}\n}}\n```";
+
+        var section = new Section(
+            ["Modeling", "Large Entity"],
+            "large-entity",
+            2,
+            $"{intro}\n\n{description}\n\n{largeCodeBlock}");
+
+        var result = SectionSplitter.Split([section], maxChunkTokens: 100, _tokenCounter);
+
+        Assert.Equal(2, result.Count);
+        Assert.Equal(intro, result[0].RawMarkdown);
+        Assert.Equal($"{description}\n\n{largeCodeBlock}", result[1].RawMarkdown);
+    }
 }

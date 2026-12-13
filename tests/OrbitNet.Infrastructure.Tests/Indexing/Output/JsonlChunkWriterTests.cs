@@ -17,6 +17,7 @@ public sealed class JsonlChunkWriterTests : IDisposable
             new ChunkRecord
             {
                 Id = "id-1",
+                ContentHash = "hash-1",
                 Repo = "dotnet/EntityFramework.Docs",
                 Path = "core/modeling/keys.md",
                 Url = "https://learn.microsoft.com/en-us/ef/core/modeling/keys#primary-keys",
@@ -35,6 +36,7 @@ public sealed class JsonlChunkWriterTests : IDisposable
             new ChunkRecord
             {
                 Id = "id-2",
+                ContentHash = "hash-1",
                 Repo = "dotnet/EntityFramework.Docs",
                 Path = "core/modeling/keys.md",
                 Url = "https://learn.microsoft.com/en-us/ef/core/modeling/keys#alternate-keys",

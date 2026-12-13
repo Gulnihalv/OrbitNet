@@ -46,18 +46,21 @@ public static class SectionSplitter
         }
 
         // Tek başına sınırı aşan büyük tabloları satır bazlı alt tablolara böl
-        var blocks = new List<string>(rawBlocks.Count);
+        var expandedBlocks = new List<string>(rawBlocks.Count);
         foreach (var block in rawBlocks)
         {
             if (IsMarkdownTable(block) && CountTokens(headingPrefix, block, tokenCounter) > maxChunkTokens)
             {
-                blocks.AddRange(SplitTable(block, headingPrefix, maxChunkTokens, tokenCounter));
+                expandedBlocks.AddRange(SplitTable(block, headingPrefix, maxChunkTokens, tokenCounter));
             }
             else
             {
-                blocks.Add(block);
+                expandedBlocks.Add(block);
             }
         }
+
+        // Açıklama/etiket bloğunu hemen ardından gelen kod bloğuyla tek birim yap
+        var blocks = PairProseWithFollowingCode(expandedBlocks);
 
         // Açgözlü paketleme (greedy packing): kod blokları asla bölünmez
         var currentBlocks = new List<string>();
@@ -88,6 +91,28 @@ public static class SectionSplitter
             yield return section with { RawMarkdown = string.Join("\n\n", currentBlocks) };
         }
     }
+
+    private static List<string> PairProseWithFollowingCode(List<string> blocks)
+    {
+        var paired = new List<string>(blocks.Count);
+
+        foreach (var block in blocks)
+        {
+            if (IsCodeBlock(block) && paired.Count > 0 && !IsCodeBlock(paired[^1]) && !IsMarkdownTable(paired[^1]))
+            {
+                paired[^1] = $"{paired[^1]}\n\n{block}";
+            }
+            else
+            {
+                paired.Add(block);
+            }
+        }
+
+        return paired;
+    }
+
+    private static bool IsCodeBlock(string block) =>
+        block.TrimStart().StartsWith("```", StringComparison.Ordinal);
 
     private static List<string> ExtractAtomicBlocks(string markdown)
     {

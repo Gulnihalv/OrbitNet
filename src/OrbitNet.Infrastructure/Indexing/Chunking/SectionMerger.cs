@@ -2,7 +2,7 @@ namespace OrbitNet.Infrastructure.Indexing.Chunking;
 
 public static class SectionMerger
 {
-    public static List<Section> Merge(IReadOnlyList<Section> sections, int shortIntroThreshold)
+    public static List<Section> Merge(IReadOnlyList<Section> sections, int shortIntroThreshold, Func<Section, bool>? isExcluded = null)
     {
         if (sections.Count <= 1)
         {
@@ -22,7 +22,10 @@ public static class SectionMerger
                 var next = working[i + 1];
                 var cleanedCurrent = MarkdownCleaner.Clean(current.RawMarkdown);
 
-                if (next.Level > current.Level && cleanedCurrent.Length < shortIntroThreshold)
+                // Dışlanacak bir bölümle birleşen giriş de atılacağından bu durumda birleştirme yapılmaz.
+                var wouldBeDropped = isExcluded is not null && isExcluded(next) && !isExcluded(current);
+
+                if (!wouldBeDropped && next.Level > current.Level && cleanedCurrent.Length < shortIntroThreshold)
                 {
                     // Mevcut bölüm kısa bir giriş içeriyorsa ve sonraki bölüm daha derin bir seviyedeyse, mevcut bölümün gövdesini sonraki bölümle birleştir.
                     var combinedBody = string.IsNullOrWhiteSpace(current.RawMarkdown)

@@ -6,6 +6,7 @@ public sealed record IndexingReport(
     int SampleSeed,
     int TotalDocuments,
     int TotalChunks,
+    int ExcludedSectionsCount,
     int CodeChunkCount,
     double CodeChunkRatio,
     Dictionary<string, int> ContentTypeCounts,

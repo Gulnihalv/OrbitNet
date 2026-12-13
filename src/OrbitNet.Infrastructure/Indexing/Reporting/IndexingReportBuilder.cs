@@ -8,7 +8,7 @@ namespace OrbitNet.Infrastructure.Indexing.Reporting;
 
 public static class IndexingReportBuilder
 {
-    public static IndexingReport Build(IReadOnlyList<ChunkRecord> records, EfDocsLoadStats? sourceStats, string commitSha, int sampleSeed, int sampleSize = 20)
+    public static IndexingReport Build(IReadOnlyList<ChunkRecord> records, EfDocsLoadStats? sourceStats, string commitSha, int sampleSeed, int sampleSize = 20, int excludedSectionsCount = 0)
     {
         ArgumentNullException.ThrowIfNull(records);
 
@@ -55,6 +55,7 @@ public static class IndexingReportBuilder
             SampleSeed: sampleSeed,
             TotalDocuments: totalDocuments,
             TotalChunks: totalChunks,
+            ExcludedSectionsCount: excludedSectionsCount,
             CodeChunkCount: codeChunkCount,
             CodeChunkRatio: codeChunkRatio,
             ContentTypeCounts: contentTypeCounts,
@@ -89,6 +90,7 @@ public static class IndexingReportBuilder
         sb.AppendLine(inv, $"| Sample Seed | {report.SampleSeed} |");
         sb.AppendLine(inv, $"| Total Documents | {report.TotalDocuments} |");
         sb.AppendLine(inv, $"| Total Chunks | {report.TotalChunks} |");
+        sb.AppendLine(inv, $"| Excluded Sections | {report.ExcludedSectionsCount} |");
         sb.AppendLine(inv, $"| Code / Mixed Chunks | {report.CodeChunkCount} ({report.CodeChunkRatio * 100:0.0}%) |");
 
         foreach (var (type, count) in report.ContentTypeCounts)
