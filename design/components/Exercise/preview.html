@@ -1,0 +1,21 @@
+<!-- @dsCard group="Bölüm" height=1150 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.sahne{padding:24px;display:flex;flex-direction:column;gap:16px}
+</style>
+<div id="kok" class="sahne"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+var ortak={before:'var bloglar = context.Bloglar\n    .',after:'()\n    .ToList();',
+ solution:'AsNoTracking',hint1:'[İPUCU 1]',hint2:'[İPUCU 2]',title:'[ALIŞTIRMA KODU]'};
+var durumlar=['bos','yanlis','ipucu1','ipucu2','cozum','dogru'];
+kok.render(h('div',{style:{display:'flex',flexDirection:'column',gap:'28px',maxWidth:'640px'}},
+ durumlar.map(function(d,i){return h('div',{key:d},
+  h('div',{style:{fontFamily:'var(--font-pixel)',fontSize:'13px',letterSpacing:'1px',color:'var(--krem-500)',marginBottom:'8px'}},d.toUpperCase()),
+  h(O.Exercise,Object.assign({},ortak,{state:d,id:'b'+i,award:d==='dogru'?15:undefined,value:d==='yanlis'?'AsTracking':''})));})));
+})();
+</script>

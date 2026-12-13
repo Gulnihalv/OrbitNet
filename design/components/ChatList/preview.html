@@ -1,0 +1,20 @@
+<!-- @dsCard group="Sohbet" height=320 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.sahne{padding:24px;display:flex;flex-direction:column;gap:16px}
+</style>
+<div id="kok" class="sahne"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+kok.render(h('div',{style:{maxWidth:'280px'}},
+ h(O.ChatList,{items:[
+  {title:'DbContext ne kadar yaşıyor?',time:'bugün',active:true},
+  {title:'AsNoTracking ne işe yarar?',time:'dün'},
+  {title:'Include ile ne zaman yüklemeli?',time:'3 gün önce'}],
+  action:{label:'Yeni sohbet'}})));
+})();
+</script>

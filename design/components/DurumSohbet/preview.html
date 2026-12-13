@@ -1,0 +1,32 @@
+<!-- @dsCard group="Durumlar" height=840 width=760 page="Sohbetin beş hâli" -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.govde{position:relative;max-width:1360px;margin:0 auto;padding:var(--space-28) var(--space-32);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-28)}
+.baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:40px;line-height:1.1}
+.etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--yaprak-yesil)}
+.ustsatir{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+
+.kutu{display:flex;flex-direction:column;gap:var(--space-10);padding:var(--space-16);
+  border:1px solid var(--cizgi-500);border-radius:var(--radius-14)}
+.kutu__ad{font-family:var(--font-pixel);font-size:13px;letter-spacing:1px;color:var(--krem-500)}
+</style>
+<div id="kok"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+
+var kutu=function(ad,ic){return h('div',{className:'kutu',key:ad},h('span',{className:'kutu__ad'},ad),ic);};
+kok.render(h('div',{className:'govde',style:{gap:'var(--space-14)'}},
+ kutu('AKIŞ HÂLİNDE', h(O.LinqMessage,{voice:'Linq: Kayıtlarda buldum.',streaming:true},
+  h('p',null,'Cevap yazılırken son cümlenin sonunda imleç yanar'))),
+ kutu('KAYNAKTA BULUNAMADI', h(O.Notice,{tone:'sinyal'},'Linq bu soruyu dokümanda bulamadı. Uydurmak yerine söylemeyi tercih eder.')),
+ kutu('HATA', h(O.Notice,{tone:'hata',actions:[{label:'Tekrar dene',variant:'ikincil'}]},'Dil modeline ulaşılamadı. Sorun bizde; sorunu kaybetmedik.')),
+ kutu('GÜNLÜK LİMİT', h(O.Notice,{tone:'limit',actions:[{label:'Giriş yap, 30 soru hakkı kazan'}]},'Bugünlük soru hakkın doldu. Okuma ve alıştırmalar açık kalır.')),
+ kutu('BOŞ SOHBET', h(O.StarterQuestions,{title:'BUNLARI SORABİLİRSİN',questions:['[BAŞLANGIÇ SORUSU]','[BAŞLANGIÇ SORUSU]','[BAŞLANGIÇ SORUSU]']}))
+ ));
+})();
+</script>

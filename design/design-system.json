@@ -1,0 +1,118 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-13T17:43:30Z"
+ },
+ "title": "OrbitNet",
+ "namespace": "OrbitNet",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "18"
+  },
+  {
+   "name": "react-dom",
+   "version": "18"
+  }
+ ],
+ "sections": {},
+ "groups": [
+  "Marka",
+  "Maskot",
+  "Rozetler"
+ ],
+ "assetGroups": {
+  "Marka": {
+   "name": "Marka",
+   "tile": "m",
+   "order": [
+    "orbitnet-isaret.svg",
+    "orbitnet-isaret-buyuk.svg"
+   ],
+   "files": {
+    "orbitnet-isaret.svg": {
+     "name": "orbitnet-isaret.svg",
+     "blob": "ad1b72cf956f79a1672e8024f6749258",
+     "size": 430,
+     "type": "image/svg+xml"
+    },
+    "orbitnet-isaret-buyuk.svg": {
+     "name": "orbitnet-isaret-buyuk.svg",
+     "blob": "bb3d5749dba934bcbbd177879c060a17",
+     "size": 454,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Maskot": {
+   "name": "Maskot",
+   "tile": "m",
+   "order": [
+    "linq-avatar.svg",
+    "linq-kutlama.svg",
+    "linq-sinyal-zayif.svg"
+   ],
+   "files": {
+    "linq-avatar.svg": {
+     "name": "linq-avatar.svg",
+     "blob": "2bc69a234f44419be780fe4139022f79",
+     "size": 589,
+     "type": "image/svg+xml"
+    },
+    "linq-kutlama.svg": {
+     "name": "linq-kutlama.svg",
+     "blob": "6b21ddd1368882935d989308c0f7d3c0",
+     "size": 1090,
+     "type": "image/svg+xml"
+    },
+    "linq-sinyal-zayif.svg": {
+     "name": "linq-sinyal-zayif.svg",
+     "blob": "b9ad4fe4c451be6c72a3603b0d3fb503",
+     "size": 956,
+     "type": "image/svg+xml"
+    }
+   }
+  },
+  "Rozetler": {
+   "name": "Rozetler",
+   "tile": "s",
+   "order": [
+    "rozet-ilk-inis.svg",
+    "rozet-tam-quiz.svg",
+    "rozet-gizli.svg"
+   ],
+   "files": {
+    "rozet-ilk-inis.svg": {
+     "name": "rozet-ilk-inis.svg",
+     "blob": "3aa7b895ded7b6259d653b1be38f9da9",
+     "size": 264,
+     "type": "image/svg+xml"
+    },
+    "rozet-tam-quiz.svg": {
+     "name": "rozet-tam-quiz.svg",
+     "blob": "34f4dfa0d54b3fa79e5dcb1315d86e12",
+     "size": 311,
+     "type": "image/svg+xml"
+    },
+    "rozet-gizli.svg": {
+     "name": "rozet-gizli.svg",
+     "blob": "7cd326e28bfbbf691e9490f0b1243fe6",
+     "size": 272,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-13T19:11:39Z",
+  "via": "Claude",
+  "note": "Tam arayüz tarifine göre yeniden kuruldu: iki tema, kodla üretilen gezegenler ve ufuk, öğrenme akışı, 9 ekran + telefon"
+ }
+}

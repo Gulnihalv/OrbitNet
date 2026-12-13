@@ -1,0 +1,18 @@
+<!-- @dsCard group="İlerleme" height=160 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.sahne{padding:24px;display:flex;flex-direction:column;gap:16px}
+</style>
+<div id="kok" class="sahne"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+kok.render(h('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:'10px',maxWidth:'300px'}},
+ h(O.Badge,{kind:'ilk-inis',label:'İlk iniş'}),
+ h(O.Badge,{kind:'tam-quiz',label:'Tam quiz'}),
+ h(O.Badge,{kind:'gizli',label:'Gizli'})));
+})();
+</script>

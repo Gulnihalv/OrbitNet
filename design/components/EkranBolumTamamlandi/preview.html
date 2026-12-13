@@ -1,0 +1,29 @@
+<!-- @dsCard group="Ekranlar" height=860 width=1280 page="Bölüm tamamlandı" -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.govde{position:relative;max-width:1360px;margin:0 auto;padding:var(--space-28) var(--space-32);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-28)}
+.baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:40px;line-height:1.1}
+.etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--yaprak-yesil)}
+.ustsatir{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+
+.orta{position:relative;min-height:700px;display:flex;align-items:center;justify-content:center;padding:var(--space-36)}
+</style>
+<div id="kok"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+
+kok.render(h(React.Fragment,null,
+ h(O.TopBar,{active:'bolumler',chaptersDone:1,chaptersTotal:3,remaining:27,signedIn:true,initial:'G'}),
+ h('div',{className:'orta'},
+  h(O.StarField,null),
+  h(O.ChapterComplete,{number:2,name:'[BÖLÜM ADI]',palette:'desert',seed:29,points:50,
+   chaptersDone:2,chaptersTotal:3,meterNote:'Üçüncü gezegen açıldı.',nextLabel:'Sıradaki bölüm'},
+   '[KAPANIŞ METNİ]'))
+ ));
+})();
+</script>

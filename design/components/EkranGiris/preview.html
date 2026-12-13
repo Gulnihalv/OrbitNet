@@ -1,0 +1,42 @@
+<!-- @dsCard group="Ekranlar" height=820 width=1280 page="Giriş" -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.govde{position:relative;max-width:1360px;margin:0 auto;padding:var(--space-28) var(--space-32);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-28)}
+.baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:40px;line-height:1.1}
+.etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--yaprak-yesil)}
+.ustsatir{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+
+.orta{position:relative;min-height:660px;display:flex;align-items:center;justify-content:center;
+  gap:var(--space-36);padding:var(--space-36);flex-wrap:wrap}
+.yan{display:flex;flex-direction:column;gap:var(--space-16);max-width:360px}
+.yan__baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:32px;line-height:1.1}
+.yan__metin{margin:0;font-family:var(--font-serif);font-size:16px;line-height:1.55;color:var(--krem-300)}
+.gezegensira{display:flex;gap:var(--space-16);align-items:center}
+.gezegensira figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:var(--space-6)}
+.gezegensira figcaption{font-family:var(--font-pixel);font-size:13px;letter-spacing:1px;color:var(--krem-500)}
+</style>
+<div id="kok"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+
+kok.render(h(React.Fragment,null,
+ h(O.TopBar,{chaptersDone:0,chaptersTotal:3,remaining:3}),
+ h('div',{className:'orta'},
+  h(O.StarField,null),
+  h('div',{className:'yan'},
+   h('h1',{className:'yan__baslik'},'Netera seni bekliyor'),
+   h('p',{className:'yan__metin'},'Girişsiz kullanımda yalnızca 1. bölüm açıktır — orada kalabilir, dilediğin kadar çalışabilirsin. Diğer iki bölüm giriş yapınca gelir.'),
+   h('div',{className:'gezegensira'},
+    h('figure',null,h(O.Planet,{palette:'verdant',seed:11,state:'acik',size:76}),h('figcaption',null,'AÇIK')),
+    h('figure',null,h(O.Planet,{palette:'desert',seed:29,state:'kilit',size:76}),h('figcaption',null,'KİLİTLİ')),
+    h('figure',null,h(O.Planet,{palette:'ice',seed:41,state:'kilit',size:76}),h('figcaption',null,'KİLİTLİ')))),
+  h(O.LoginPanel,{title:'Giriş yap'},
+   'Giriş yaparsan üç bölümün tamamı, günde 30 soru hakkı ve ilerlemen kayıtlı kalır. Başka bir yöntem yok; hesabı GitHub açar.')))
+ ));
+})();
+</script>
