@@ -136,4 +136,21 @@ public sealed class MarkdownCleanerTests
 
         Assert.Equal(expected, result);
     }
+
+    [Theory]
+    [InlineData("<xref:Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync*>", "SaveChangesAsync")]
+    [InlineData("<xref:Microsoft.EntityFrameworkCore.DbContext.OnModelCreating%2A>", "OnModelCreating")]
+    [InlineData("<xref:Microsoft.EntityFrameworkCore.DbContext.Add*?displayProperty=nameWithType>", "Add")]
+    public void Clean_RemovesOverloadMarkerFromCrossReferenceTags(string input, string expected)
+    {
+        Assert.Equal(expected, MarkdownCleaner.Clean(input));
+    }
+
+    [Fact]
+    public void Clean_KeepsEmphasisAsterisks()
+    {
+        const string input = "Discriminators are *complete* and **required**";
+
+        Assert.Equal(input, MarkdownCleaner.Clean(input));
+    }
 }

@@ -16,6 +16,9 @@ public static partial class MarkdownCleaner
     [GeneratedRegex(@"<xref:([^>]+)>", RegexOptions.IgnoreCase)]
     private static partial Regex CrossReferenceTagRegex();
 
+    [GeneratedRegex(@"(?:\*|%2A)$", RegexOptions.IgnoreCase)]
+    private static partial Regex OverloadMarkerRegex();
+
     [GeneratedRegex(@"\n{3,}")]
     private static partial Regex ExcessiveNewlinesRegex();
 
@@ -75,7 +78,10 @@ public static partial class MarkdownCleaner
             }
 
             var lastDot = value.LastIndexOf('.');
-            return lastDot != -1 ? value[(lastDot + 1)..] : value;
+            var name = lastDot != -1 ? value[(lastDot + 1)..] : value;
+
+            // DocFX'te sondaki * (ya da %2A) overload grubunu gösterir; adın parçası değil
+            return OverloadMarkerRegex().Replace(name, string.Empty);
         });
 
         return string.IsNullOrWhiteSpace(cleaned) ? string.Empty : cleaned;

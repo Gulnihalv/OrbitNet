@@ -28,6 +28,8 @@ public sealed class EfDocsOptions
     [
         "**/includes/**",
         "**/toc.md",
-        "**/TOC.md"
+        "**/TOC.md",
+        // Video ve bağlantı listesi; dokümantasyon değil
+        "core/learn-more/community-standups.md"
     ];
 }
