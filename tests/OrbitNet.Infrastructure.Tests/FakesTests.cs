@@ -24,6 +24,7 @@ public class FakesTests
         var citations = Assert.IsType<CitationsEvent>(events[0]).Citations;
         Assert.Equal(4, citations.Count);
         Assert.All(citations, c => Assert.StartsWith("https://learn.microsoft.com/", c.Url));
+        Assert.All(citations, c => Assert.Matches("^[0-9a-f]{32}$", c.ChunkId));
         Assert.IsType<DoneEvent>(events[^1]);
 
         var answer = string.Concat(events.OfType<DeltaEvent>().Select(d => d.Text));

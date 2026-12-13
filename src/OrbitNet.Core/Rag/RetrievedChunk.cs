@@ -1,7 +1,7 @@
 namespace OrbitNet.Core.Rag;
 
 public sealed record RetrievedChunk(
-    Guid ChunkId,
+    string ChunkId,
     string Title,
     string HeadingPath,
     string Url,

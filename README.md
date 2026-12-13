@@ -50,6 +50,12 @@ curl http://localhost:5005/health            # Postgres kontrolü
 curl http://localhost:5005/api/dev/llm-ping  # yalnızca Development: cevap, model ve süre
 ```
 
+Development ortamında Api açılışta migration'ları uygular ve `content/chapters.json` bölümlerini yazar. Production'da ikisi de otomatik çalışmaz. Yeni migration eklemek için (`dotnet tool install -g dotnet-ef`):
+
+```bash
+dotnet ef migrations add <Ad> --project src/OrbitNet.Infrastructure -o Data/Migrations
+```
+
 ### Test
 
 ```bash

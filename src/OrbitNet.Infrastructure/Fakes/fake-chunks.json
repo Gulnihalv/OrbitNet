@@ -1,6 +1,6 @@
 [
   {
-    "chunkId": "11111111-1111-4111-8111-000000000001",
+    "chunkId": "114077ddc78bc2354b70aa2b1fee99ba",
     "title": "DbContext yapılandırma ve oluşturma",
     "headingPath": "Entity Framework Core > DbContext > Yaşam süresi ve yapılandırma",
     "url": "https://learn.microsoft.com/ef/core/dbcontext-configuration/",
@@ -8,7 +8,7 @@
     "score": 0.92
   },
   {
-    "chunkId": "11111111-1111-4111-8111-000000000002",
+    "chunkId": "3cce0de600ce76151237b4c68716fdd7",
     "title": "Değişiklik izleme",
     "headingPath": "Entity Framework Core > Değişiklik izleme > İzlenen varlıklar",
     "url": "https://learn.microsoft.com/ef/core/change-tracking/",
@@ -16,7 +16,7 @@
     "score": 0.87
   },
   {
-    "chunkId": "11111111-1111-4111-8111-000000000003",
+    "chunkId": "910acd4dde2599bf5e58659ed7baf3fc",
     "title": "Geçişler (Migrations) genel bakış",
     "headingPath": "Entity Framework Core > Geçişler > Genel bakış",
     "url": "https://learn.microsoft.com/ef/core/managing-schemas/migrations/",
@@ -24,7 +24,7 @@
     "score": 0.81
   },
   {
-    "chunkId": "11111111-1111-4111-8111-000000000004",
+    "chunkId": "9cfd753feca43fe0ef79bf2dd0c487e1",
     "title": "Sorgulama: ilişkili verileri yükleme",
     "headingPath": "Entity Framework Core > Sorgulama > İlişkili verileri yükleme > Eager loading",
     "url": "https://learn.microsoft.com/ef/core/querying/related-data/eager",

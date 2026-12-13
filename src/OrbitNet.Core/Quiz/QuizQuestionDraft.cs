@@ -6,4 +6,4 @@ public sealed record QuizQuestionDraft(
     int CorrectIndex,
     string Explanation,
     string SourceQuote,
-    Guid ChunkId);
+    string ChunkId);
