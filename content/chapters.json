@@ -6,18 +6,75 @@
     "introText": "Netera'ya iniş tamam! Yerlilerle her konuşma bir DbContext ile açılıyor; Linq önce onun ne zaman doğup ne zaman kapandığını çözmek istiyor.",
     "outroText": "İlk kelimeler yerine oturdu; yerliler artık seni selamlıyor.",
     "unlockRule": null,
-    "sections": [
+    "tasks": [
       {
+        "key": "dbcontext-lifetime",
         "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
-        "sectionAnchor": "the-dbcontext-lifetime"
+        "sectionAnchor": "the-dbcontext-lifetime",
+        "goal": "[Yer tutucu] dbcontext-lifetime görevinin hedefi.",
+        "summary": "[Yer tutucu] dbcontext-lifetime görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       },
       {
+        "key": "dbcontext-dependency-injection",
         "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
-        "sectionAnchor": "dbcontext-in-dependency-injection-for-aspnet-core"
+        "sectionAnchor": "dbcontext-in-dependency-injection-for-aspnet-core",
+        "goal": "[Yer tutucu] dbcontext-dependency-injection görevinin hedefi.",
+        "summary": "[Yer tutucu] dbcontext-dependency-injection görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       },
       {
+        "key": "dbcontext-threading",
         "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
-        "sectionAnchor": "avoiding-dbcontext-threading-issues"
+        "sectionAnchor": "avoiding-dbcontext-threading-issues",
+        "goal": "[Yer tutucu] dbcontext-threading görevinin hedefi.",
+        "summary": "[Yer tutucu] dbcontext-threading görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       }
     ]
   },
@@ -28,18 +85,75 @@
     "introText": "Yerliler sorulara bayılıyor, ama cevabı nasıl taşıdığın da önemli. Sıradaki görev: doğru soruyu doğru biçimde sormak.",
     "outroText": "Sorgu dili çözüldü; iletişim seviyen bir kademe yükseldi.",
     "unlockRule": null,
-    "sections": [
+    "tasks": [
       {
+        "key": "tracking-queries",
         "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
-        "sectionAnchor": "tracking-queries"
+        "sectionAnchor": "tracking-queries",
+        "goal": "[Yer tutucu] tracking-queries görevinin hedefi.",
+        "summary": "[Yer tutucu] tracking-queries görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       },
       {
+        "key": "no-tracking-queries",
         "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
-        "sectionAnchor": "no-tracking-queries"
+        "sectionAnchor": "no-tracking-queries",
+        "goal": "[Yer tutucu] no-tracking-queries görevinin hedefi.",
+        "summary": "[Yer tutucu] no-tracking-queries görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       },
       {
+        "key": "eager-loading",
         "url": "https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager",
-        "sectionAnchor": "eager-loading"
+        "sectionAnchor": "eager-loading",
+        "goal": "[Yer tutucu] eager-loading görevinin hedefi.",
+        "summary": "[Yer tutucu] eager-loading görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       }
     ]
   },
@@ -50,18 +164,75 @@
     "introText": "Konuşmak yetmez, söylediklerin kalıcı olmalı. Linq, Netera'da bir şeyi nasıl ekleyip güncelleyeceğinizi merak ediyor.",
     "outroText": "Netera'ya ilk izini bıraktın; yerliler adını kayıtlara geçirdi.",
     "unlockRule": null,
-    "sections": [
+    "tasks": [
       {
+        "key": "adding-data",
         "url": "https://learn.microsoft.com/en-us/ef/core/saving/basic",
-        "sectionAnchor": "adding-data"
+        "sectionAnchor": "adding-data",
+        "goal": "[Yer tutucu] adding-data görevinin hedefi.",
+        "summary": "[Yer tutucu] adding-data görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       },
       {
+        "key": "updating-data",
         "url": "https://learn.microsoft.com/en-us/ef/core/saving/basic",
-        "sectionAnchor": "updating-data"
+        "sectionAnchor": "updating-data",
+        "goal": "[Yer tutucu] updating-data görevinin hedefi.",
+        "summary": "[Yer tutucu] updating-data görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       },
       {
+        "key": "entity-states",
         "url": "https://learn.microsoft.com/en-us/ef/core/change-tracking",
-        "sectionAnchor": "entity-states"
+        "sectionAnchor": "entity-states",
+        "goal": "[Yer tutucu] entity-states görevinin hedefi.",
+        "summary": "[Yer tutucu] entity-states görevinin özeti.",
+        "starterQuestions": [
+          "[Yer tutucu] Birinci başlangıç sorusu?",
+          "[Yer tutucu] İkinci başlangıç sorusu?"
+        ],
+        "exercise": {
+          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
+          "code": "// Yer tutucu\n{{_}}",
+          "acceptedAnswers": [
+            "cevap"
+          ],
+          "hints": [
+            "[Yer tutucu] Birinci ipucu.",
+            "[Yer tutucu] İkinci ipucu."
+          ],
+          "solution": "[Yer tutucu] Çözüm açıklaması."
+        }
       }
     ]
   }

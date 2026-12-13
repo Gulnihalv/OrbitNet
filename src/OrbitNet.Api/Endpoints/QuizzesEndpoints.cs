@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using OrbitNet.Api.Auth;
 using OrbitNet.Api.Contracts;
 using OrbitNet.Api.Data;
+using OrbitNet.Api.Learning;
 using OrbitNet.Core.Quiz;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
@@ -15,8 +16,6 @@ namespace OrbitNet.Api.Endpoints;
 public static class QuizzesEndpoints
 {
     public const int PointsPerCorrectAnswer = 10;
-
-    private const string InProgressStatus = "in_progress";
 
     public static IEndpointRouteBuilder MapQuizzesEndpoints(this IEndpointRouteBuilder app)
     {
@@ -101,6 +100,7 @@ public static class QuizzesEndpoints
         ClaimsPrincipal user,
         OrbitNetDbContext db,
         IOptions<QuizOptions> options,
+        IOptions<PointsOptions> pointsOptions,
         CancellationToken ct)
     {
         var userId = user.GetUserId();
@@ -140,7 +140,7 @@ public static class QuizzesEndpoints
             db.QuizAttempts.Add(attempt);
             if (userId is { } starter)
             {
-                await StartChapterAsync(db, starter, quiz.ChapterId, ct);
+                await db.StartChapterAsync(starter, quiz.ChapterId, ct);
             }
         }
         else if (attempt.UserId != userId)
@@ -187,6 +187,12 @@ public static class QuizzesEndpoints
                     CreatedAt = now,
                 });
                 await RecordResultAsync(db, owner, quiz.ChapterId, score, passed, ct);
+                if (passed)
+                {
+                    var chapter = await db.Chapters.AsNoTracking().SingleAsync(c => c.Id == quiz.ChapterId, ct);
+                    await db.CompleteChapterIfEarnedAsync(
+                        owner, chapter, pointsOptions.Value.ChapterCompleted, now, ct);
+                }
             }
 
             summary = new QuizAttemptSummary(score, questionCount, points, passed);
@@ -198,15 +204,6 @@ public static class QuizzesEndpoints
         return TypedResults.Ok(new QuizAnswerResponse(
             isCorrect, question.CorrectIndex, question.Explanation, question.SourceQuote, summary));
     }
-
-    private static Task<int> StartChapterAsync(OrbitNetDbContext db, Guid userId, int chapterId, CancellationToken ct) =>
-        db.Database.ExecuteSqlAsync(
-            $"""
-            INSERT INTO user_chapter_progress (user_id, chapter_id, status, best_score, quiz_passed)
-            VALUES ({userId}, {chapterId}, {InProgressStatus}, 0, FALSE)
-            ON CONFLICT (user_id, chapter_id) DO NOTHING
-            """,
-            ct);
 
     /// <summary>Tek ifade: aynı bölümün iki quiz'i aynı anda bitse de en iyi skor ezilmez.</summary>
     private static Task<int> RecordResultAsync(
