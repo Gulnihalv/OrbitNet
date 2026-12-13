@@ -3,8 +3,8 @@
     "ordinal": 1,
     "slug": "ef-core-dbcontext",
     "title": "DbContext ve yaşam süresi",
-    "introText": "[Yer tutucu] DbContext ve yaşam süresi bölümünün giriş metni.",
-    "outroText": "[Yer tutucu] DbContext ve yaşam süresi bölümünün kapanış metni.",
+    "introText": "Netera'ya iniş tamam! Yerlilerle her konuşma bir DbContext ile açılıyor; Linq önce onun ne zaman doğup ne zaman kapandığını çözmek istiyor.",
+    "outroText": "İlk kelimeler yerine oturdu; yerliler artık seni selamlıyor.",
     "unlockRule": null,
     "sections": [
       {
@@ -25,8 +25,8 @@
     "ordinal": 2,
     "slug": "ef-core-querying",
     "title": "Veri sorgulama",
-    "introText": "[Yer tutucu] Veri sorgulama bölümünün giriş metni.",
-    "outroText": "[Yer tutucu] Veri sorgulama bölümünün kapanış metni.",
+    "introText": "Yerliler sorulara bayılıyor, ama cevabı nasıl taşıdığın da önemli. Sıradaki görev: doğru soruyu doğru biçimde sormak.",
+    "outroText": "Sorgu dili çözüldü; iletişim seviyen bir kademe yükseldi.",
     "unlockRule": null,
     "sections": [
       {
@@ -47,8 +47,8 @@
     "ordinal": 3,
     "slug": "ef-core-saving",
     "title": "Veri kaydetme",
-    "introText": "[Yer tutucu] Veri kaydetme bölümünün giriş metni.",
-    "outroText": "[Yer tutucu] Veri kaydetme bölümünün kapanış metni.",
+    "introText": "Konuşmak yetmez, söylediklerin kalıcı olmalı. Linq, Netera'da bir şeyi nasıl ekleyip güncelleyeceğinizi merak ediyor.",
+    "outroText": "Netera'ya ilk izini bıraktın; yerliler adını kayıtlara geçirdi.",
     "unlockRule": null,
     "sections": [
       {
