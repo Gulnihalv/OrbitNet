@@ -30,7 +30,10 @@ public sealed record QuizAttemptRequest(IReadOnlyList<QuizAnswer>? Answers);
 
 public sealed record QuizAnswer(Guid QuestionId, int SelectedIndex);
 
-/// <summary><c>Score</c> doğru cevap sayısıdır.</summary>
+/// <summary>
+/// <c>Score</c> doğru cevap sayısıdır. Girişsiz denemede <c>PointsEarned</c> 0'dır ve
+/// <c>CommunicationLevel</c> yalnızca bu denemenin yüzdesidir; ikisi de kaydedilmez.
+/// </summary>
 public sealed record QuizAttemptResponse(
     Guid Id,
     int Score,
