@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\OrbitNet.Core\OrbitNet.Core.csproj" />
     <ProjectReference Include="..\OrbitNet.Infrastructure\OrbitNet.Infrastructure.csproj" />
   </ItemGroup>

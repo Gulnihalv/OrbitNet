@@ -20,7 +20,18 @@ public static class RagServiceCollectionExtensions
 
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<RagOptions>>().Value.Pipeline);
         RagStepCatalog.Register(services);
-        services.AddScoped<IRagPipeline, RagPipeline>();
+        services.AddScoped<RagTrace>();
+        services.AddScoped<IRagPipeline>(sp =>
+        {
+            var trace = sp.GetRequiredService<RagTrace>();
+            return new RagPipeline(
+                new TracingQueryRewriter(sp.GetRequiredService<IQueryRewriter>(), trace),
+                sp.GetRequiredService<IRetriever>(),
+                new TracingReranker(sp.GetRequiredService<IReranker>(), trace),
+                sp.GetRequiredService<IContextBuilder>(),
+                sp.GetRequiredService<IAnswerGenerator>(),
+                sp.GetRequiredService<RagPipelineOptions>());
+        });
 
         return services;
     }
