@@ -49,6 +49,7 @@ public sealed partial class IndexingPipeline
 
         var records = new List<ChunkRecord>();
         var documentCount = 0;
+        var excludedSectionsCount = 0;
         var commitSha = "unknown";
 
         await foreach (var doc in _documentSource.ReadAsync(ct))
@@ -67,15 +68,16 @@ public sealed partial class IndexingPipeline
                     draft.HeadingPath,
                     doc.Title);
 
-                var chunkId = ChunkIdGenerator.Generate(doc.Path, draft.Ordinal, doc.CommitSha);
+                var chunkId = ChunkIdGenerator.Generate(doc.Path, draft.SectionAnchor, draft.PartIndex);
 
-                var textForTokenCount = string.IsNullOrWhiteSpace(draft.HeadingPath)
+                var textForEmbedding = string.IsNullOrWhiteSpace(draft.HeadingPath)
                     ? draft.Content
                     : $"{draft.HeadingPath}\n\n{draft.Content}";
 
                 records.Add(new ChunkRecord
                 {
                     Id = chunkId,
+                    ContentHash = ChunkIdGenerator.ComputeContentHash(textForEmbedding),
                     Repo = doc.Repo,
                     Path = doc.Path,
                     Url = chunkUrl,
@@ -88,9 +90,14 @@ public sealed partial class IndexingPipeline
                     Version = doc.Version,
                     CommitSha = doc.CommitSha,
                     Content = draft.Content,
-                    TokenCount = _tokenCounter.CountTokens(textForTokenCount),
+                    TokenCount = _tokenCounter.CountTokens(textForEmbedding),
                     CharCount = draft.Content.Length
                 });
+            }
+
+            if (_chunker is DocfxMarkdownChunker docfxChunker)
+            {
+                excludedSectionsCount += docfxChunker.LastDocumentExcludedCount;
             }
         }
 
@@ -107,7 +114,8 @@ public sealed partial class IndexingPipeline
             sourceStats,
             commitSha,
             _options.SampleSeed,
-            _options.SampleSize);
+            _options.SampleSize,
+            excludedSectionsCount);
 
         var shortCommit = commitSha.Length > 7 ? commitSha[..7] : commitSha;
         var timestamp = report.GeneratedAtUtc.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);

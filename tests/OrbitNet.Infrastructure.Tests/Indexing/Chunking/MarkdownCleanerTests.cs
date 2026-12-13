@@ -125,4 +125,15 @@ public sealed class MarkdownCleanerTests
         Assert.Contains("|:-------|:------------|", result);
         Assert.False(result.EndsWith("---", StringComparison.Ordinal));
     }
+
+    [Theory]
+    [InlineData("Use ValueComparer`1 here.", "Use ValueComparer<T> here.")]
+    [InlineData("Use Dictionary`2 here.", "Use Dictionary<T1, T2> here.")]
+    [InlineData("Use ValueComparer%601 here.", "Use ValueComparer<T> here.")]
+    public void Clean_ConvertsGenericArityToTypeParameters(string input, string expected)
+    {
+        var result = MarkdownCleaner.Clean(input);
+
+        Assert.Equal(expected, result);
+    }
 }

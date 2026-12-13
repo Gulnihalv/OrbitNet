@@ -12,6 +12,7 @@ public sealed class IndexingReportBuilderTests
             .Select(i => new ChunkRecord
             {
                 Id = $"id-{i:D3}",
+                ContentHash = "hash-1",
                 Repo = "dotnet/EntityFramework.Docs",
                 Path = $"core/doc-{(i % 3) + 1}.md",
                 Url = $"https://learn.microsoft.com/en-us/ef/core/doc#sec-{i}",

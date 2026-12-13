@@ -5,4 +5,5 @@ public sealed record ChunkDraft(
     string SectionAnchor,
     string Content,
     string ContentType,
-    int Ordinal);
+    int Ordinal,
+    int PartIndex = 0);

@@ -25,6 +25,9 @@ public static partial class MarkdownCleaner
     [GeneratedRegex(@"</?nobr\s*>", RegexOptions.IgnoreCase)]
     private static partial Regex NobrTagRegex();
 
+    [GeneratedRegex(@"\b([A-Za-z_][A-Za-z0-9_]*)(?:%60|`)(\d+)\b")]
+    private static partial Regex GenericArityRegex();
+
     public static string Clean(string markdown)
     {
         if (string.IsNullOrWhiteSpace(markdown))
@@ -61,6 +64,7 @@ public static partial class MarkdownCleaner
         cleaned = ThematicBreakRegex().Replace(cleaned, string.Empty);
         cleaned = CrossReferenceRegex().Replace(cleaned, "$1");
         cleaned = NobrTagRegex().Replace(cleaned, string.Empty);
+        cleaned = GenericArityRegex().Replace(cleaned, FormatGenericType);
         cleaned = CrossReferenceTagRegex().Replace(cleaned, m =>
         {
             var value = m.Groups[1].Value;
@@ -75,5 +79,22 @@ public static partial class MarkdownCleaner
         });
 
         return string.IsNullOrWhiteSpace(cleaned) ? string.Empty : cleaned;
+    }
+
+    private static string FormatGenericType(Match match)
+    {
+        var typeName = match.Groups[1].Value;
+        if (!int.TryParse(match.Groups[2].Value, out var arity) || arity <= 0)
+        {
+            return match.Value;
+        }
+    
+        if (arity == 1)
+        {
+            return $"{typeName}<T>";
+        }
+    
+        var typeParams = string.Join(", ", Enumerable.Range(1, arity).Select(i => $"T{i}"));
+        return $"{typeName}<{typeParams}>";
     }
 }
