@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using OrbitNet.Infrastructure.Data.Entities;
 
 namespace OrbitNet.Api.Contracts;
 
@@ -7,6 +8,7 @@ public sealed record ChapterSummary(
     string Slug,
     string Title,
     string? UnlockRule,
+    Planet Planet,
     int TaskCount,
     int TasksCompleted,
     ChapterProgressResponse? Progress);
@@ -18,6 +20,7 @@ public sealed record ChapterDetail(
     string IntroText,
     string OutroText,
     string? UnlockRule,
+    Planet Planet,
     IReadOnlyList<ChapterTaskResponse> Tasks,
     ChapterProgressResponse? Progress);
 

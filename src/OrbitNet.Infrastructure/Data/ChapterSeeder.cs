@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using OrbitNet.Infrastructure.Data.Entities;
 
@@ -12,6 +13,15 @@ public static class ChapterSeeder
 {
     private const string ResourceName = "OrbitNet.Infrastructure.Data.chapters.json";
 
+    private static readonly JsonSerializerOptions ReadOptions = new(JsonSerializerDefaults.Web)
+    {
+        // Yazım hatalı bir alan sessizce kaybolmasın.
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    };
+
+    private static readonly Dictionary<string, PlanetPalette> Palettes =
+        Enum.GetValues<PlanetPalette>().ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.ToString()));
+
     public static async Task SeedAsync(OrbitNetDbContext db, CancellationToken ct)
     {
         await using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName)
@@ -22,9 +32,7 @@ public static class ChapterSeeder
     /// <summary>İçerik geçersizse ya da ilerlemesi olan bir görev silinecekse hiçbir şey yazmadan hata verir.</summary>
     public static async Task SeedAsync(OrbitNetDbContext db, Stream json, CancellationToken ct)
     {
-        var seeds = await JsonSerializer.DeserializeAsync<List<ChapterSeed>>(json, JsonSerializerOptions.Web, ct)
-            ?? throw new InvalidOperationException("chapters.json okunamadı.");
-        Validate(seeds);
+        var seeds = await ReadAsync(json, ct);
 
         var existing = await db.Chapters.Include(c => c.Tasks).ToDictionaryAsync(c => c.Slug, ct);
 
@@ -47,12 +55,32 @@ public static class ChapterSeeder
             chapter.IntroText = seed.IntroText;
             chapter.OutroText = seed.OutroText;
             chapter.UnlockRule = seed.UnlockRule;
+            chapter.Planet = new Planet(seed.Planet!.Seed!.Value, Palettes[seed.Planet.Palette!]).ToJson();
 
             await RemoveTasksAsync(db, chapter, seed, ct);
             UpsertTasks(chapter, seed);
         }
 
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>İçeriği veritabanı olmadan denetler; geçersizse <see cref="InvalidOperationException"/> atar.</summary>
+    public static async Task ValidateAsync(Stream json, CancellationToken ct) => await ReadAsync(json, ct);
+
+    private static async Task<List<ChapterSeed>> ReadAsync(Stream json, CancellationToken ct)
+    {
+        List<ChapterSeed>? seeds;
+        try
+        {
+            seeds = await JsonSerializer.DeserializeAsync<List<ChapterSeed>>(json, ReadOptions, ct);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidOperationException($"chapters.json okunamadı: {ex.Message}", ex);
+        }
+
+        Validate(seeds ?? throw new InvalidOperationException("chapters.json okunamadı."));
+        return seeds;
     }
 
     private static async Task RemoveTasksAsync(
@@ -114,8 +142,20 @@ public static class ChapterSeeder
 
     private static void Validate(List<ChapterSeed> seeds)
     {
+        var slugs = new HashSet<string>(StringComparer.Ordinal);
         foreach (var chapter in seeds)
         {
+            Require(!string.IsNullOrWhiteSpace(chapter.Slug), $"sıra {chapter.Ordinal}", "her bölümün 'slug' alanı olmalı");
+            Require(slugs.Add(chapter.Slug), chapter.Slug, "'slug' benzersiz olmalı");
+            Require(
+                Filled(chapter.Title, chapter.IntroText, chapter.OutroText),
+                chapter.Slug,
+                "'title', 'introText' ve 'outroText' dolu olmalı");
+            Require(chapter.Planet?.Seed is not null, chapter.Slug, "'planet' içinde tam sayı bir 'seed' olmalı");
+            Require(
+                Palettes.ContainsKey(chapter.Planet!.Palette ?? string.Empty),
+                chapter.Slug,
+                $"'planet.palette' şunlardan biri olmalı: {string.Join(", ", Palettes.Keys)}");
             Require(chapter.Tasks is { Count: > 0 }, chapter.Slug, "en az bir görev ('tasks') olmalı");
 
             var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -161,7 +201,10 @@ public static class ChapterSeeder
         string IntroText,
         string OutroText,
         string? UnlockRule,
+        PlanetSeed? Planet,
         IReadOnlyList<TaskSeed> Tasks);
+
+    private sealed record PlanetSeed(int? Seed, string? Palette);
 
     private sealed record TaskSeed(
         string Key,
