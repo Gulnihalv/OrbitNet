@@ -24,12 +24,17 @@ public static class MeEndpoints
     private static async Task<IResult> GetMeAsync(ClaimsPrincipal user, OrbitNetDbContext db, CancellationToken ct)
     {
         var userId = user.GetUserId();
-        var me = await db.Users
-            .Where(u => u.Id == userId)
-            .Select(u => new MeResponse(u.Id, u.GithubLogin, u.AvatarUrl))
-            .SingleOrDefaultAsync(ct);
+        var me = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, ct);
+        if (me is null)
+        {
+            return TypedResults.Unauthorized();
+        }
 
-        return me is null ? TypedResults.Unauthorized() : TypedResults.Ok(me);
+        var completed = await db.UserChapterProgress.CountAsync(p => p.UserId == userId && p.CompletedAt != null, ct);
+        var total = await db.Chapters.CountAsync(ct);
+
+        return TypedResults.Ok(new MeResponse(
+            me.Id, me.GithubLogin, me.AvatarUrl, new CommunicationLevel(completed, total)));
     }
 
     private static async Task<IResult> GetProgressAsync(
@@ -43,14 +48,14 @@ public static class MeEndpoints
             from attempt in db.QuizAttempts
             join quiz in db.Quizzes on attempt.QuizId equals quiz.Id
             join chapter in db.Chapters on quiz.ChapterId equals chapter.Id
-            where attempt.UserId == userId
+            where attempt.UserId == userId && attempt.CompletedAt != null
             orderby attempt.CompletedAt descending
             select new ProgressAttempt(
                 attempt.Id,
                 chapter.Slug,
                 attempt.Score,
                 db.QuizQuestions.Count(q => q.QuizId == quiz.Id),
-                attempt.CompletedAt))
+                attempt.CompletedAt!.Value))
             .Take(HistoryLimit)
             .ToListAsync(ct);
 

@@ -25,5 +25,9 @@ public sealed record ChatErrorData(string Code, string Message);
 public sealed record ConversationResponse(
     Guid Id, string? ChapterId, DateTimeOffset CreatedAt, IReadOnlyList<MessageResponse> Messages);
 
+/// <summary><c>Title</c> ilk kullanıcı mesajının başıdır.</summary>
+public sealed record ConversationSummary(
+    Guid Id, string? ChapterId, string Title, DateTimeOffset CreatedAt, DateTimeOffset LastMessageAt);
+
 public sealed record MessageResponse(
     Guid Id, string Role, string Content, DateTimeOffset CreatedAt, IReadOnlyList<Citation> Citations);

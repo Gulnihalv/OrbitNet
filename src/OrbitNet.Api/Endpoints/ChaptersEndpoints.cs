@@ -65,6 +65,6 @@ public static class ChaptersEndpoints
                 .Where(p => p.UserId == userId)
                 .ToDictionaryAsync(
                     p => p.ChapterId,
-                    p => new ChapterProgressResponse(p.Status, p.BestScore, p.CommunicationLevel, p.CompletedAt),
+                    p => new ChapterProgressResponse(p.Status, p.BestScore, p.QuizPassed, p.CompletedAt),
                     ct);
 }

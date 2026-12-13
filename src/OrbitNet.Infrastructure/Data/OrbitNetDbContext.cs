@@ -22,6 +22,7 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
     public DbSet<Quiz> Quizzes => Set<Quiz>();
     public DbSet<QuizQuestion> QuizQuestions => Set<QuizQuestion>();
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+    public DbSet<QuizAnswer> QuizAnswers => Set<QuizAnswer>();
     public DbSet<Feedback> Feedback => Set<Feedback>();
     public DbSet<EvalRun> EvalRuns => Set<EvalRun>();
     public DbSet<RateLimitEvent> RateLimitEvents => Set<RateLimitEvent>();
@@ -166,10 +167,17 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
         modelBuilder.Entity<QuizAttempt>(e =>
         {
             e.ToTable("quiz_attempts");
-            e.Property(x => x.Answers).HasColumnType("jsonb");
             e.HasOne<Quiz>().WithMany().HasForeignKey(x => x.QuizId);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
-            CreatedNow(e.Property(x => x.CompletedAt));
+        });
+
+        modelBuilder.Entity<QuizAnswer>(e =>
+        {
+            e.ToTable("quiz_answers");
+            e.HasKey(x => new { x.AttemptId, x.QuestionId });
+            e.HasOne<QuizAttempt>().WithMany().HasForeignKey(x => x.AttemptId);
+            e.HasOne<QuizQuestion>().WithMany().HasForeignKey(x => x.QuestionId);
+            CreatedNow(e.Property(x => x.AnsweredAt));
         });
     }
 
