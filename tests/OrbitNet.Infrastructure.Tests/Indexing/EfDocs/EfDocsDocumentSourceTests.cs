@@ -60,6 +60,7 @@ public sealed class EfDocsDocumentSourceTests : IDisposable
         // 4. Hariç tutulacak dosyalar
         WriteFile(Path.Combine(_docsRoot, "core", "modeling", "toc.md"), "# TOC");
         WriteFile(Path.Combine(_docsRoot, "core", "includes", "shared.md"), "Shared include");
+        WriteFile(Path.Combine(_docsRoot, "core", "learn-more", "community-standups.md"), "# Community standups");
 
         var options = new EfDocsOptions
         {
