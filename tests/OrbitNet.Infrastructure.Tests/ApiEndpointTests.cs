@@ -22,6 +22,7 @@ public sealed class ApiEndpointTests : IAsyncLifetime
             builder.UseSetting("Llm:Model", "test-model");
             // Boş değer, Development'ta geliştiricinin user-secrets'ındaki veritabanının kullanılmasını engeller.
             builder.UseSetting("ConnectionStrings:Postgres", connectionString ?? string.Empty);
+            builder.UseSetting("Content:ChaptersPath", TestContent.ChaptersPath);
         });
 
     [Fact]

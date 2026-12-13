@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
@@ -107,14 +109,11 @@ public sealed class DatabaseTests : IAsyncLifetime
     [Fact]
     public async Task ChapterSeeder_SeedsThreeChapters_AndIsIdempotent()
     {
-        await using (var db = CreateContext())
-        {
-            await ChapterSeeder.SeedAsync(db, CancellationToken.None);
-        }
+        var content = await File.ReadAllTextAsync(TestContent.ChaptersPath);
+        await SeedAsync(content);
+        await SeedAsync(content);
 
         await using var again = CreateContext();
-        await ChapterSeeder.SeedAsync(again, CancellationToken.None);
-
         var chapters = await again.Chapters.Include(c => c.Tasks).ToListAsync();
         Assert.Equal(3, chapters.Count);
         Assert.All(chapters, c => Assert.Equal(3, c.Tasks.Count));
@@ -175,6 +174,87 @@ public sealed class DatabaseTests : IAsyncLifetime
     public async Task ChapterSeeder_WithDuplicateKey_Fails() =>
         await Assert.ThrowsAsync<InvalidOperationException>(() => SeedAsync(Content(TaskSeed("bir"), TaskSeed("bir"))));
 
+    [Fact]
+    public async Task RealContent_IsValid()
+    {
+        await using var stream = File.OpenRead(TestContent.RealChaptersPath);
+
+        await ChapterSeeder.ValidateAsync(stream, CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData("""
+        "palette":"ice"
+        """, """
+        "palette":"lava"
+        """, "planet.palette")]
+    [InlineData("""
+        "palette":"ice"
+        """, """
+        "palette":"Ice"
+        """, "planet.palette")]
+    [InlineData("""
+        "seed":7,
+        """, "", "seed")]
+    [InlineData("""
+        "planet":{"seed":7,"palette":"ice"},
+        """, "", "planet")]
+    [InlineData("""
+        "title":
+        """, """
+        "titel":"x","title":
+        """, "titel")]
+    [InlineData("""
+        "palette":"ice"
+        """, """
+        "palette":"ice","ring":true
+        """, "ring")]
+    [InlineData("""
+        "hints":
+        """, """
+        "hnits":[],"hints":
+        """, "hnits")]
+    public async Task ChapterSeeder_WithBadPlanetOrUnknownField_Fails(string find, string replace, string expected)
+    {
+        var json = Content(TaskSeed("bir"));
+        Assert.Contains(find, json, StringComparison.Ordinal);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => SeedAsync(json.Replace(find, replace, StringComparison.Ordinal)));
+
+        Assert.Contains(expected, exception.Message, StringComparison.Ordinal);
+        await using var db = CreateContext();
+        Assert.Equal(0, await db.Chapters.CountAsync());
+    }
+
+    [Fact]
+    public async Task ChapterSeeder_WithDuplicateSlug_Fails()
+    {
+        var chapter = Content(TaskSeed("bir"))[1..^1];
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => SeedAsync($"[{chapter},{chapter}]"));
+
+        Assert.Contains("slug", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PlanetMigration_FillsExistingRows_AndSeederOverwrites()
+    {
+        await using (var db = CreateContext())
+        {
+            await db.GetService<IMigrator>().MigrateAsync("ChapterTasks");
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT INTO chapters (ordinal, slug, title, intro_text, outro_text) VALUES (1, 'test', 't', 'g', 'c')");
+            await db.Database.MigrateAsync();
+            Assert.Equal(PlanetPalette.Verdant, Planet.FromJson((await db.Chapters.SingleAsync()).Planet).Palette);
+        }
+
+        await SeedAsync(Content(TaskSeed("bir")));
+
+        await using var read = CreateContext();
+        Assert.Equal(new Planet(7, PlanetPalette.Ice), Planet.FromJson((await read.Chapters.SingleAsync()).Planet));
+    }
+
     private async Task SeedAsync(string json)
     {
         await using var db = CreateContext();
@@ -184,7 +264,16 @@ public sealed class DatabaseTests : IAsyncLifetime
 
     private static string Content(params object[] tasks) => JsonSerializer.Serialize(new[]
     {
-        new { ordinal = 1, slug = "test", title = "Test", introText = "giriş", outroText = "çıkış", tasks },
+        new
+        {
+            ordinal = 1,
+            slug = "test",
+            title = "Test",
+            introText = "giriş",
+            outroText = "çıkış",
+            planet = new { seed = 7, palette = "ice" },
+            tasks,
+        },
     });
 
     private static object TaskSeed(string key, string goal = "hedef", string code = "{{_}}") => new
