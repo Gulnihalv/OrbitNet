@@ -50,6 +50,10 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("outro_text");
 
+                    b.Property<JsonElement>("Planet")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("planet");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasColumnType("text")

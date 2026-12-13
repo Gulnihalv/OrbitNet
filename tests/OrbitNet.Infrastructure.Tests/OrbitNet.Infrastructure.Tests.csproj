@@ -27,6 +27,10 @@
     <None Update="Indexing\Chunking\Fixtures\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="Fixtures\chapters.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\content\chapters.json" Link="Content\chapters.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

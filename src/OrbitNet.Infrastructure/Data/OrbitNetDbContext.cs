@@ -122,6 +122,7 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
         modelBuilder.Entity<Chapter>(e =>
         {
             e.ToTable("chapters");
+            e.Property(x => x.Planet).HasColumnType("jsonb");
             e.HasIndex(x => x.Slug).IsUnique();
         });
 

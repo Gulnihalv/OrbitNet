@@ -32,7 +32,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 /// <summary>API uçları; sahte RAG hattı ve gerçek Postgres ile.</summary>
 public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
-    private const string FirstChapter = "ef-core-dbcontext";
+    private const string FirstChapter = "test-bolum-1";
 
     private WebApplicationFactory<Program> CreateFactory(
         string environment = "Development",
@@ -44,6 +44,7 @@ public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassF
             builder.UseSetting("Llm:Provider", "Ollama");
             builder.UseSetting("Llm:Model", "test-model");
             builder.UseSetting("ConnectionStrings:Postgres", postgres.ConnectionString);
+            builder.UseSetting("Content:ChaptersPath", TestContent.ChaptersPath);
             if (webRoot is not null)
             {
                 builder.UseSetting(WebHostDefaults.WebRootKey, webRoot);
@@ -456,6 +457,24 @@ public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassF
     }
 
     [Fact]
+    public async Task Chapters_ReturnPlanet()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        var list = await client.GetFromJsonAsync<JsonElement>("/api/chapters");
+        var detail = await client.GetFromJsonAsync<JsonElement>($"/api/chapters/{FirstChapter}");
+
+        Assert.Equal(
+            [(11, "ember"), (22, "ocean"), (33, "ice")],
+            list.EnumerateArray().Select(c => ReadPlanet(c.GetProperty("planet"))));
+        Assert.Equal((11, "ember"), ReadPlanet(detail.GetProperty("planet")));
+
+        static (int, string?) ReadPlanet(JsonElement planet) =>
+            (planet.GetProperty("seed").GetInt32(), planet.GetProperty("palette").GetString());
+    }
+
+    [Fact]
     public async Task OpenApi_ContainsAllEndpoints_AndChatEventSchemas()
     {
         await using var factory = CreateFactory();
@@ -474,6 +493,9 @@ public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassF
         Assert.True(schemas.TryGetProperty("ChatStreamEvents", out _));
         Assert.True(schemas.TryGetProperty("ChatMetaData", out _));
         Assert.True(schemas.TryGetProperty("Citation", out _));
+        Assert.Equal(
+            ["verdant", "desert", "ice", "ember", "ocean"],
+            schemas.GetProperty("PlanetPalette").GetProperty("enum").EnumerateArray().Select(v => v.GetString()));
     }
 
     [Fact]

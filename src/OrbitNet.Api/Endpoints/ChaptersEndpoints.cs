@@ -36,6 +36,7 @@ public static class ChaptersEndpoints
                 c.Slug,
                 c.Title,
                 c.UnlockRule,
+                Planet.FromJson(c.Planet),
                 c.Tasks.Count,
                 completed.GetValueOrDefault(c.Id),
                 progress.GetValueOrDefault(c.Id)))
@@ -69,6 +70,7 @@ public static class ChaptersEndpoints
             chapter.IntroText,
             chapter.OutroText,
             chapter.UnlockRule,
+            Planet.FromJson(chapter.Planet),
             [.. chapter.Tasks.OrderBy(t => t.Ordinal).Select(t => ToResponse(t, tasks.GetValueOrDefault(t.Key)))],
             progress.GetValueOrDefault(chapter.Id)));
     }

@@ -23,7 +23,7 @@ internal static partial class DatabaseStartup
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
         await db.Database.MigrateAsync(ct);
-        await ChapterSeeder.SeedAsync(db, ct);
+        await SeedChaptersAsync(app.Configuration, db, ct);
         await SeedTestUserAsync(db, ct);
 
         var rag = app.Services.GetRequiredService<IOptions<RagOptions>>().Value.Steps;
@@ -31,6 +31,20 @@ internal static partial class DatabaseStartup
         {
             await FakeIndexSeeder.SeedAsync(db, ct);
         }
+    }
+
+    /// <summary>Ayar boşsa derlemeye gömülü content/chapters.json kullanılır.</summary>
+    private static async Task SeedChaptersAsync(IConfiguration configuration, OrbitNetDbContext db, CancellationToken ct)
+    {
+        var path = configuration["Content:ChaptersPath"];
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            await ChapterSeeder.SeedAsync(db, ct);
+            return;
+        }
+
+        await using var stream = File.OpenRead(path);
+        await ChapterSeeder.SeedAsync(db, stream, ct);
     }
 
     private static bool IsFake(string? step) => string.Equals(step, "Fake", StringComparison.OrdinalIgnoreCase);
