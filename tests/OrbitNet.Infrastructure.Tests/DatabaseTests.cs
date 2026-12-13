@@ -238,6 +238,19 @@ public sealed class DatabaseTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ChapterSeeder_WithDuplicateOrdinal_Fails()
+    {
+        var chapter = Content(TaskSeed("bir"))[1..^1];
+        var other = chapter.Replace("\"slug\":\"test\"", "\"slug\":\"diger\"", StringComparison.Ordinal);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => SeedAsync($"[{chapter},{other}]"));
+
+        Assert.Contains("ordinal", exception.Message, StringComparison.Ordinal);
+        await using var db = CreateContext();
+        Assert.Equal(0, await db.Chapters.CountAsync());
+    }
+
+    [Fact]
     public async Task PlanetMigration_FillsExistingRows_AndSeederOverwrites()
     {
         await using (var db = CreateContext())

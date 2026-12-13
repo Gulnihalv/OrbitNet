@@ -57,14 +57,50 @@
 }
 .chapter {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-8);
+    flex-direction: column;
+    gap: var(--space-12);
     background: var(--uzay-700);
     border: 1px solid var(--cizgi-500);
     border-radius: var(--radius-14);
     padding: var(--space-12) var(--space-16);
+}
+.chapterTop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+}
+.tasks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+.tasks a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--krem-100);
+    text-decoration: none;
+}
+.tasks a > :last-child {
+    flex: none;
+    font-family: var(--font-pixel);
+    letter-spacing: 1px;
+}
+.baslamadi {
+    color: var(--krem-500);
+}
+.devam {
+    color: var(--sinyal-turuncu);
+}
+.tamamlandi {
+    color: var(--yaprak-yesil);
 }
 .chapterLabel {
     font-family: var(--font-pixel);

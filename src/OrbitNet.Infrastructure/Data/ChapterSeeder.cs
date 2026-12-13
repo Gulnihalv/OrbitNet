@@ -143,10 +143,12 @@ public static class ChapterSeeder
     private static void Validate(List<ChapterSeed> seeds)
     {
         var slugs = new HashSet<string>(StringComparer.Ordinal);
+        var ordinals = new HashSet<int>();
         foreach (var chapter in seeds)
         {
             Require(!string.IsNullOrWhiteSpace(chapter.Slug), $"sıra {chapter.Ordinal}", "her bölümün 'slug' alanı olmalı");
             Require(slugs.Add(chapter.Slug), chapter.Slug, "'slug' benzersiz olmalı");
+            Require(ordinals.Add(chapter.Ordinal), chapter.Slug, "'ordinal' benzersiz olmalı");
             Require(
                 Filled(chapter.Title, chapter.IntroText, chapter.OutroText),
                 chapter.Slug,

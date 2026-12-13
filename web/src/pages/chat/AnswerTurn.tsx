@@ -14,9 +14,11 @@ interface AnswerTurnProps {
     onCite: (turnKey: string, n: number) => void;
     onRetry?: () => void;
     onStop: () => void;
+    /** Yalnızca sohbetin bir bölümü varsa. */
+    onQuiz?: () => void;
 }
 
-export function AnswerTurn({ turn, voice, onCite, onRetry, onStop }: AnswerTurnProps) {
+export function AnswerTurn({ turn, voice, onCite, onRetry, onStop, onQuiz }: AnswerTurnProps) {
     const { t } = useTranslation();
     const [rating, setRating] = useState<1 | -1>();
     const [feedbackFailed, setFeedbackFailed] = useState(false);
@@ -38,6 +40,7 @@ export function AnswerTurn({ turn, voice, onCite, onRetry, onStop }: AnswerTurnP
         ? [{ label: t('chat.stop'), onClick: onStop }]
         : turn.status === 'done' && turn.messageId
           ? [
+                ...(onQuiz ? [{ label: t('chat.makeQuiz'), onClick: onQuiz }] : []),
                 { label: t('chat.helpful'), onClick: () => void rate(1), pressed: rating === 1 },
                 {
                     label: t('chat.notHelpful'),

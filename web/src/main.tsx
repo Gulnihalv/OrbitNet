@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import './i18n';
+import { applyTheme, preferredTheme } from './lib/theme';
 import './styles/tokens.css';
 import './styles/global.css';
 import './styles/highlight.css';
@@ -11,6 +12,8 @@ import './styles/highlight.css';
 const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 } },
 });
+
+applyTheme(preferredTheme());
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>

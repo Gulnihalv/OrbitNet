@@ -1,0 +1,347 @@
+/* Konumlandırılmış olmaları, yıldız katmanının üstünde kalmalarını sağlar. */
+.layer {
+    position: relative;
+}
+.layer > :not(svg) {
+    position: relative;
+}
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-16);
+}
+.headerText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+    flex: 1 1 200px;
+}
+.muted {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--krem-500);
+}
+
+/* Netera sistemi */
+.orbit {
+    background: var(--uzay-800);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-20);
+    padding: var(--space-32) var(--space-16);
+}
+.route {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.route path {
+    fill: none;
+    stroke: var(--kum-sarisi);
+    stroke-width: 2;
+    stroke-dasharray: 2 10;
+    stroke-linecap: round;
+    opacity: 0.8;
+}
+.stops {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    min-height: 300px;
+}
+.stops li:first-child {
+    align-self: flex-end;
+}
+.stops li:last-child {
+    align-self: flex-start;
+}
+.stop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-14);
+    padding: var(--space-8);
+    color: var(--krem-100);
+    cursor: pointer;
+}
+.stop[aria-pressed='true'] {
+    border-color: var(--cizgi-400);
+}
+.stopName,
+.stopState {
+    background: var(--uzay-900);
+    border-radius: var(--radius-8);
+    padding: var(--space-6) var(--space-10);
+}
+.stopName {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+}
+.stopState {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--krem-400);
+}
+.devam .stopState {
+    color: var(--sinyal-turuncu);
+}
+.bitti .stopState {
+    color: var(--yaprak-yesil);
+}
+.kilit .stopState {
+    color: var(--krem-500);
+}
+.acik .stopState {
+    color: var(--krem-400);
+}
+
+/* Bölüm */
+.chapterTop {
+    display: flex;
+    align-items: center;
+    gap: var(--space-28);
+}
+.tasks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
+}
+.tasks li {
+    display: flex;
+}
+.panel {
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-16);
+    padding: var(--space-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-18);
+}
+.stepBody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-14);
+    min-width: 0;
+}
+.stepBody p {
+    margin: 0;
+}
+.summary {
+    max-width: 680px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--krem-300);
+}
+.docLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--space-22);
+    border: 1px solid var(--cizgi-400);
+    border-radius: var(--radius-12);
+    color: var(--krem-100);
+    font-size: 15px;
+    text-decoration: none;
+}
+.quizCard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-20);
+    align-items: center;
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-16);
+    padding: var(--space-20) var(--space-24);
+}
+.quizCard > div {
+    flex: 1 1 280px;
+}
+.quizText {
+    margin: var(--space-8) 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--krem-300);
+}
+
+/* Quiz */
+.quiz,
+.run {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-22);
+}
+.run[hidden] {
+    display: none;
+}
+.quizTop {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-12);
+}
+.points {
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--kum-sarisi);
+}
+.question {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+}
+.explanation {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--krem-300);
+}
+.quizBottom {
+    display: flex;
+    justify-content: flex-end;
+}
+/* Masaüstünde akışın üstünde yüzer; odağı çalmaz. */
+.cheer {
+    position: fixed;
+    right: var(--space-24);
+    top: 110px;
+    z-index: 3;
+}
+
+/* Keşif günlüğü */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-12);
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
+}
+.cards article {
+    flex-direction: column;
+    align-items: flex-start;
+}
+.pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-24);
+    align-items: flex-start;
+}
+.badges,
+.activity {
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-14);
+    padding: var(--space-18);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-14);
+}
+.badges {
+    flex: 1 1 260px;
+}
+.activity {
+    flex: 999 1 320px;
+}
+.panelTitle {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--krem-400);
+}
+.badgeGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-10);
+}
+.activity ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+}
+.activity li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-12);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--krem-300);
+}
+.activity time {
+    flex: none;
+    font-size: 12px;
+    color: var(--krem-500);
+}
+
+@media (max-width: 720px) {
+    .orbit {
+        padding: var(--space-16) var(--space-8);
+    }
+    .route {
+        display: none;
+    }
+    .stops {
+        flex-direction: column;
+        gap: var(--space-16);
+        min-height: 0;
+    }
+    .stops li:first-child,
+    .stops li:last-child {
+        align-self: center;
+    }
+    .chapterTop {
+        gap: var(--space-14);
+    }
+    .tasks,
+    .cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .panel {
+        padding: var(--space-16);
+    }
+    .question {
+        font-size: 20px;
+    }
+    /* Telefonda kutlama soru ile şıkların arasında durur. */
+    .cheer {
+        position: static;
+        display: flex;
+        justify-content: center;
+    }
+}

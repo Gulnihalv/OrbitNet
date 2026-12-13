@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
     useChapter,
     useChapters,
@@ -18,6 +18,7 @@ import { SourceCard } from '../../components/SourceCard/SourceCard';
 import { StarField } from '../../components/StarField/StarField';
 import { StarterQuestions } from '../../components/StarterQuestions/StarterQuestions';
 import { relativeDay } from '../../lib/relativeDay';
+import { taskState } from '../../lib/taskState';
 import { useChatStream } from '../../lib/useChatStream';
 import { useMediaQuery, usePhone } from '../../lib/useMediaQuery';
 import { Shell } from '../Shell';
@@ -27,6 +28,8 @@ import { applyEvent, newTurn, turnsFromMessages, type Turn } from './turns';
 import styles from './ChatPage.module.css';
 
 const MAX_MESSAGE_LENGTH = 4000;
+
+type SessionState = { session?: string } | null;
 
 interface Session {
     /** Adres değişiminin yeni bir sohbet mi, kendi yönlendirmemiz mi olduğunu ayırır. */
@@ -47,7 +50,8 @@ export function ChatPage() {
     const queryClient = useQueryClient();
     const { start, cancel, isStreaming } = useChatStream();
 
-    const identity = routeId ?? `new:${location.key}`;
+    // Adresten "q" silinirken oturum aynı kalır.
+    const identity = routeId ?? `new:${(location.state as SessionState)?.session ?? location.key}`;
     const [session, setSession] = useState<Session>(() => ({
         seen: identity,
         token: 0,
@@ -103,7 +107,25 @@ export function ChatPage() {
         if (nearBottom) endRef.current?.scrollIntoView?.({ block: 'end' });
     }, [lastTurn?.answer, lastTurn?.status]);
 
-    function send(question: string) {
+    // Bölüm sayfasındaki "Sor" adımı soruyu adresle getirir; bir kez gönderilir.
+    const asked = params.get('q')?.trim().slice(0, MAX_MESSAGE_LENGTH);
+    const sendAsked = useEffectEvent((question: string) => {
+        const rest = new URLSearchParams(location.search);
+        rest.delete('q');
+        const search = `?${rest}`;
+        void navigate(
+            { pathname: location.pathname, search },
+            { replace: true, state: { session: identity.replace(/^new:/, '') } },
+        );
+        send(question, search);
+    });
+    useEffect(() => {
+        if (!asked || routeId) return;
+        const timer = setTimeout(() => sendAsked(asked));
+        return () => clearTimeout(timer);
+    }, [asked, routeId]);
+
+    function send(question: string, search = location.search) {
         const key = `local-${nextKey.current++}`;
         const token = session.token;
         const request: Schemas['ChatRequest'] = {
@@ -129,7 +151,7 @@ export function ChatPage() {
                     s.token === token ? { ...s, conversationId: event.data.conversationId } : s,
                 );
                 void navigate(
-                    { pathname: `/sohbet/${event.data.conversationId}`, search: location.search },
+                    { pathname: `/sohbet/${event.data.conversationId}`, search },
                     { replace: true },
                 );
             }
@@ -235,16 +257,42 @@ export function ChatPage() {
                     )}
                     {summary && (
                         <div className={styles.chapter}>
-                            <span className={styles.chapterLabel}>
-                                {t('chat.activeChapter', {
-                                    number: summary.ordinal,
-                                    done: summary.tasksCompleted,
-                                    total: summary.taskCount,
-                                })}
-                            </span>
-                            <Button variant="sessiz" to={`/bolumler/${summary.slug}`}>
-                                {t('chat.backToChapter')}
-                            </Button>
+                            <div className={styles.chapterTop}>
+                                <span className={styles.chapterLabel}>
+                                    {t('chat.activeChapter', {
+                                        number: summary.ordinal,
+                                        done: summary.tasksCompleted,
+                                        total: summary.taskCount,
+                                    })}
+                                </span>
+                                <Button variant="sessiz" to={`/bolumler/${summary.slug}`}>
+                                    {t('chat.backToChapter')}
+                                </Button>
+                            </div>
+                            {chapter.data && (
+                                <ul className={styles.tasks}>
+                                    {chapter.data.tasks.map((task, i) => {
+                                        const state = taskState(task.progress);
+                                        return (
+                                            <li key={task.key}>
+                                                <Link
+                                                    to={`/bolumler/${summary.slug}?task=${encodeURIComponent(task.key)}`}
+                                                >
+                                                    <span>
+                                                        {t('chat.taskRow', {
+                                                            number: i + 1,
+                                                            goal: task.goal,
+                                                        })}
+                                                    </span>
+                                                    <span className={styles[state]}>
+                                                        {t(`chat.taskState.${state}`)}
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
                         </div>
                     )}
                     {loading && <p className={styles.empty}>{t('app.loading')}</p>}
@@ -267,6 +315,9 @@ export function ChatPage() {
                             voice={voices[i % voices.length]!}
                             onCite={cite}
                             onStop={stop}
+                            onQuiz={
+                                summary && (() => void navigate(`/bolumler/${summary.slug}/quiz`))
+                            }
                             onRetry={
                                 i === session.turns.length - 1 && !isStreaming
                                     ? () => {

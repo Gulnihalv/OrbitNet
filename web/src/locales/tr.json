@@ -16,7 +16,9 @@
     "profile": "Profil",
     "menu": "Menü",
     "remaining": "{{count}} soru hakkın var",
-    "remainingShort": "{{count}} soru"
+    "remainingShort": "{{count}} soru",
+    "themeLight": "Aydınlık temaya geç",
+    "themeDark": "Koyu temaya geç"
   },
   "meter": {
     "label": "BÖLÜM İLERLEMESİ",
@@ -101,22 +103,44 @@
       "Linq: Yerlilerin kayıtlarında buldum, işte özeti.",
       "Linq: Kayıtlarda buldum.",
       "Linq: Sinyal net; dokümanda bunlar yazıyor."
-    ]
+    ],
+    "makeQuiz": "Bu konuda quiz yap",
+    "taskRow": "Görev {{number}} · {{goal}}",
+    "taskState": {
+      "tamamlandi": "TAMAM",
+      "devam": "DEVAM",
+      "baslamadi": "BAŞLAMADI"
+    }
   },
   "how": {
     "title": "Bir sorunun cevaba dönüşmesi",
     "lead": "OrbitNet bir RAG (getirme destekli üretim) sistemidir. Model cevabı hafızasından değil, resmi EF Core 10 dokümanından bulduğu parçalardan yazar ve her iddianın kaynağını gösterir. Türkçe soru, İngilizce dokümanla eşleştirilir.",
     "flowLabel": "İşlem adımları",
     "steps": {
-      "question": { "title": "Soru", "note": "Son 3 tur bağlamıyla birlikte alınır." },
+      "question": {
+        "title": "Soru",
+        "note": "Son 3 tur bağlamıyla birlikte alınır."
+      },
       "rewrite": {
         "title": "Yeniden yazma",
         "note": "Takip sorusu tek başına anlaşılır hâle gelir."
       },
-      "search": { "title": "Arama", "note": "Vektör ve anahtar kelime araması birlikte." },
-      "rerank": { "title": "Yeniden sıralama", "note": "En ilgili birkaç parça seçilir." },
-      "answer": { "title": "Cevap", "note": "Yalnızca bu parçalara dayanarak yazılır." },
-      "sources": { "title": "Kaynaklar", "note": "Bulamazsa uydurmaz, söyler." }
+      "search": {
+        "title": "Arama",
+        "note": "Vektör ve anahtar kelime araması birlikte."
+      },
+      "rerank": {
+        "title": "Yeniden sıralama",
+        "note": "En ilgili birkaç parça seçilir."
+      },
+      "answer": {
+        "title": "Cevap",
+        "note": "Yalnızca bu parçalara dayanarak yazılır."
+      },
+      "sources": {
+        "title": "Kaynaklar",
+        "note": "Bulamazsa uydurmaz, söyler."
+      }
     },
     "measureTitle": "Ölçüyoruz",
     "measureLead": "Etiketli 100 Türkçe soruluk bir test setiyle her sürüm ölçülür. Sonuçlar ve veri seti açıktır.",
@@ -147,12 +171,130 @@
     "kvkkLink": "KVKK aydınlatma metnini",
     "noteAfter": " okuduğunu kabul edersin."
   },
-  "placeholder": {
-    "chapters": "Bölümler",
-    "chapter": "Bölüm",
-    "quiz": "Bölüm quizi",
+  "chapters": {
+    "eyebrow": "NETERA SİSTEMİ · {{count}} BÖLÜM",
+    "title": "Rotandaki gezegenler",
     "journal": "Keşif günlüğü",
-    "text": "Bu sayfa hazırlanıyor.",
-    "back": "Sohbete git"
+    "planets": "Bölüm haritası",
+    "stop": "Bölüm {{number}} · {{name}}",
+    "cardState": "BÖLÜM {{number}} · {{state}}",
+    "progress": "{{done}}/{{total}} görev",
+    "quizPassed": "quiz geçildi",
+    "quizWaiting": "quiz bekliyor",
+    "continue": "Devam et",
+    "review": "Tekrar bak",
+    "quiz": "Bölüm quizi",
+    "locked": "Kilitli",
+    "lockedNote": "Giriş yap, bütün bölümler açılsın",
+    "loadFailed": "Bölümler şu an alınamadı. Birazdan tekrar deneyebilirsin.",
+    "notFound": "Bu bölüm açılamadı. Adres yanlış olabilir.",
+    "backToSystem": "Bölümlere dön"
+  },
+  "chapter": {
+    "eyebrow": "BÖLÜM {{number}} · {{done}}/{{total}} GÖREV",
+    "tasks": "Görevler",
+    "taskNumber": "GÖREV {{number}}",
+    "taskState": {
+      "baslamadi": "BAŞLAMADI",
+      "devam": "DEVAM",
+      "tamamlandi": "TAMAMLANDI"
+    },
+    "steps": "Görev adımları",
+    "step": {
+      "oku": "Oku",
+      "sor": "Sor",
+      "uygula": "Uygula"
+    },
+    "stepDone": "tamamlandı",
+    "readDoc": "Resmi dokümanda oku",
+    "askTitle": "BUNLARI SORABİLİRSİN",
+    "askPlaceholder": "Kendi sorunu yaz…",
+    "askNote": "Soru sormak isteğe bağlı; görevi tamamlayan adım alıştırmadır.",
+    "quizEyebrow": "BÖLÜM QUİZİ · {{count}} SORU",
+    "quizText": "Quiz baştan açık. Görevleri bitirmeden de girebilirsin; geçmek için en az {{pass}}/{{count}} gerekiyor.",
+    "quizStart": "Quize başla"
+  },
+  "exercise": {
+    "blank": "Eksik kodu yaz",
+    "check": "Kontrol et",
+    "retry": "Bir daha dene",
+    "hint": "İpucu al",
+    "nextHint": "İkinci ipucu",
+    "moreHint": "Bir ipucu daha",
+    "solution": "Çözümü göster",
+    "wrong": "Olmadı. Bir daha dene.",
+    "correct": "Doğru.",
+    "correctAward": "Doğru. +{{points}}",
+    "solved": "Çözümü gördün, görev tamamlandı · +0",
+    "hintLabel": "İPUCU {{n}}",
+    "solutionLabel": "ÇÖZÜM",
+    "done": "Bu görevi tamamladın. Alıştırmayı istersen yeniden çözebilirsin.",
+    "failed": "İsteğin gönderilemedi. Tekrar deneyebilirsin."
+  },
+  "quiz": {
+    "eyebrow": "BÖLÜM {{number}} QUİZİ · SORU {{current}} / {{total}}",
+    "points": "+{{points}} PUAN",
+    "meter": "Quiz ilerlemesi: {{total}} sorudan {{done}} tamam",
+    "options": "Seçenekler",
+    "preparing": "Quiz hazırlanıyor…",
+    "quoteSource": "Resmi EF Core dokümanı",
+    "next": "Sonraki soru",
+    "seeResult": "Sonucu gör",
+    "cheer": "DOĞRU!",
+    "cheerPoints": "DOĞRU! +{{points}}",
+    "remaining": "{{count}} soru kaldı.",
+    "lastOne": "Son soruydu.",
+    "failed": "Quiz hazırlanamadı. Sorun bizde; tekrar deneyebilirsin.",
+    "answerFailed": "Cevabın gönderilemedi. Seçimini tekrar yapabilirsin.",
+    "retry": "Tekrar dene",
+    "loginToSave": "Giriş yaparsan puan ve ilerleme kaydedilir."
+  },
+  "result": {
+    "title": {
+      "gecti": "Quiz geçildi",
+      "kaldi": "Bu sefer olmadı",
+      "kesildi": "Bu quiz’e devam edilemiyor"
+    },
+    "needed": "EN AZ {{pass}} / {{total}} GEREKİYORDU",
+    "threshold": "GEÇME EŞİĞİ {{pass}} / {{total}}",
+    "score": "{{score}} / {{total}} doğru",
+    "scorePoints": "{{score}} / {{total}} doğru · +{{points}} puan",
+    "interrupted": "Sayfadan ayrıldın. Cevapların korunmuyor, yeni bir quiz başlatman gerekiyor.",
+    "back": "Bölüme dön",
+    "newQuiz": "Yeni quiz dene"
+  },
+  "complete": {
+    "eyebrow": "BÖLÜM {{number}} TAMAMLANDI",
+    "points": "+{{points}} puan",
+    "next": "Sıradaki bölüm",
+    "journal": "Keşif günlüğü"
+  },
+  "journal": {
+    "eyebrow": "KEŞİF GÜNLÜĞÜ",
+    "title": "Yolculuğun",
+    "totalPoints": "Toplam puan",
+    "streak": "Seri",
+    "days": "{{count}} gün",
+    "tasks": "Tamamlanan görev",
+    "ratio": "{{done}} / {{total}}",
+    "accuracy": "Quiz başarısı",
+    "percent": "%{{value}}",
+    "none": "—",
+    "chapters": "Bölümler",
+    "badges": "ROZETLER",
+    "activity": "SON HAREKETLER",
+    "noActivity": "Henüz hareket yok. İlk alıştırmayı çözünce burada görünür.",
+    "login": "Keşif günlüğü giriş yapınca tutulur. Puanın, serin ve rozetlerin burada görünür.",
+    "loadFailed": "Günlük şu an alınamadı. Birazdan tekrar deneyebilirsin.",
+    "badge": {
+      "ilk-inis": "İlk iniş",
+      "tam-quiz": "Tam quiz"
+    },
+    "notEarned": "henüz kazanılmadı",
+    "event": {
+      "task_completed": "Bölüm {{number}} · alıştırma çözüldü · +{{points}}",
+      "quiz_attempt": "Bölüm {{number}} quizi · +{{points}}",
+      "chapter_completed": "Bölüm {{number}} tamamlandı · +{{points}}"
+    }
   }
 }

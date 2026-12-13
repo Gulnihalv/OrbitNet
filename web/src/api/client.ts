@@ -87,3 +87,39 @@ export async function sendFeedback(messageId: string, body: Schemas['FeedbackReq
         body: JSON.stringify(body),
     });
 }
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+    const response = await request(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+    return (await response.json()) as T;
+}
+
+/** Yalnızca giriş yapmış kullanıcıda istenir. */
+export function useProgress(enabled: boolean) {
+    return useQuery({
+        queryKey: ['progress'],
+        enabled,
+        queryFn: ({ signal }) => getJson<Schemas['ProgressResponse']>('/api/me/progress', signal),
+    });
+}
+
+const taskPath = (slug: string, key: string) =>
+    `/api/chapters/${encodeURIComponent(slug)}/tasks/${encodeURIComponent(key)}`;
+
+export const checkTask = (slug: string, key: string, answer: string) =>
+    postJson<Schemas['TaskCheckResponse']>(`${taskPath(slug, key)}/check`, { answer });
+
+export const requestHint = (slug: string, key: string, index: number) =>
+    postJson<Schemas['TaskHintResponse']>(`${taskPath(slug, key)}/hints`, { index });
+
+export const createQuiz = (slug: string) =>
+    postJson<Schemas['QuizResponse']>('/api/quizzes', { chapterId: slug });
+
+export const answerQuiz = (quizId: string, body: Schemas['QuizAnswerRequest']) =>
+    postJson<Schemas['QuizAnswerResponse']>(
+        `/api/quizzes/${encodeURIComponent(quizId)}/answers`,
+        body,
+    );

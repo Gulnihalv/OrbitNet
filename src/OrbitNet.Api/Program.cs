@@ -54,8 +54,13 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
 app.UseStatusCodePages();
 
 // Web arayüzü API ile aynı alan adından sunulur; CORS açılmaz.
-app.UseDefaultFiles();
-app.UseStaticFiles();
+// Arayüz henüz derlenmemişse (wwwroot yok) API yalnız başına çalışır.
+var hasWebApp = Directory.Exists(app.Environment.WebRootPath);
+if (hasWebApp)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -79,7 +84,10 @@ if (app.Environment.IsDevelopment())
 
 // Bilinmeyen API yolları arayüze düşmez.
 app.MapFallback("/api/{**path}", () => Results.NotFound()).ExcludeFromDescription();
-app.MapFallbackToFile("index.html");
+if (hasWebApp)
+{
+    app.MapFallbackToFile("index.html");
+}
 
 await app.RunAsync();
 

@@ -1,0 +1,74 @@
+.card {
+    display: flex;
+    gap: var(--space-20);
+    align-items: center;
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-16);
+    padding: var(--space-20);
+}
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+}
+.state {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--krem-400);
+}
+.acik {
+    border-color: var(--cizgi-500);
+}
+.devam {
+    border-color: var(--sinyal-turuncu);
+}
+.devam .state {
+    color: var(--sinyal-turuncu);
+}
+.bitti .state {
+    color: var(--yaprak-yesil);
+}
+/* Soluklaştırma yazıya uygulanmaz; kontrast korunur. */
+.kilit {
+    border-style: dashed;
+}
+.kilit .state {
+    color: var(--krem-500);
+}
+.name {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+}
+.intro {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--krem-300);
+}
+.progress {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--krem-400);
+}
+.note {
+    margin: 0;
+    font-size: 14px;
+    color: var(--krem-300);
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+}
+@media (max-width: 720px) {
+    .card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
