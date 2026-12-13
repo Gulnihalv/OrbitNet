@@ -6,6 +6,6 @@ public sealed class UserChapterProgress
     public int ChapterId { get; set; }
     public required string Status { get; set; }
     public int BestScore { get; set; }
-    public int CommunicationLevel { get; set; }
+    public bool QuizPassed { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }
 }

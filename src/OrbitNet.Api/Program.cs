@@ -16,6 +16,12 @@ builder.Services.AddOrbitNetLlm(builder.Configuration);
 builder.Services.AddOrbitNetRag(builder.Configuration);
 builder.Services.AddOrbitNetDatabase();
 builder.Services.AddScoped<ChatStream>();
+builder.Services.AddOptions<QuizOptions>()
+    .Bind(builder.Configuration.GetSection(QuizOptions.SectionName))
+    .Validate(
+        o => o.PassScore is >= 1 and <= QuizOptions.QuestionCount,
+        $"Quiz:PassScore 1 ile {QuizOptions.QuestionCount} arasında olmalı.")
+    .ValidateOnStart();
 builder.Services.AddOrbitNetOpenApi();
 // Sayılar OpenAPI'de "integer | string" yerine yalnızca sayı görünsün.
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);

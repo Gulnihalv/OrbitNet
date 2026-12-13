@@ -13,6 +13,9 @@ namespace OrbitNet.Api.Endpoints;
 public static class ChatEndpoints
 {
     private const int MaxMessageLength = 4000;
+    private const int DefaultPageSize = 20;
+    private const int MaxPageSize = 50;
+    private const int TitleLength = 60;
 
     /// <summary>Tasarım dokümanı: sorgu yeniden yazma adımına son 3 tur verilir.</summary>
     private const int HistoryMessageCount = 6;
@@ -30,6 +33,11 @@ public static class ChatEndpoints
             .WithName("Chat")
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound);
+        group.MapGet("/conversations", ListConversationsAsync)
+            .WithName("ListConversations")
+            .RequireAuthorization()
+            .Produces<IReadOnlyList<ConversationSummary>>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
         group.MapGet("/conversations/{id:guid}", GetConversationAsync)
             .WithName("GetConversation")
             .Produces<ConversationResponse>()
@@ -116,6 +124,48 @@ public static class ChatEndpoints
         return TypedResults.ServerSentEvents(stream.StreamAsync(query, userMessage, Guid.NewGuid(), ct));
     }
 
+    /// <summary>En yeni önce. Sonraki sayfa için son öğenin <c>createdAt</c> değeri <c>before</c> olarak verilir.</summary>
+    private static async Task<IResult> ListConversationsAsync(
+        ClaimsPrincipal user,
+        OrbitNetDbContext db,
+        CancellationToken ct,
+        DateTimeOffset? before = null,
+        int limit = DefaultPageSize)
+    {
+        var userId = user.GetUserId();
+        var conversations = db.Conversations.Where(c => c.UserId == userId);
+        if (before is { } cursor)
+        {
+            // timestamptz parametresi yalnızca UTC kabul eder.
+            var utc = cursor.ToUniversalTime();
+            conversations = conversations.Where(c => c.CreatedAt < utc);
+        }
+
+        var page = await conversations
+            .OrderByDescending(c => c.CreatedAt)
+            .Take(Math.Clamp(limit, 1, MaxPageSize))
+            .Select(c => new
+            {
+                c.Id,
+                c.CreatedAt,
+                ChapterSlug = db.Chapters.Where(ch => ch.Id == c.ChapterId).Select(ch => ch.Slug).FirstOrDefault(),
+                FirstQuestion = db.Messages
+                    .Where(m => m.ConversationId == c.Id && m.Role == "user")
+                    .OrderBy(m => m.CreatedAt)
+                    .Select(m => m.Content)
+                    .FirstOrDefault(),
+                LastMessageAt = db.Messages
+                    .Where(m => m.ConversationId == c.Id)
+                    .Max(m => (DateTimeOffset?)m.CreatedAt),
+            })
+            .ToListAsync(ct);
+
+        return TypedResults.Ok(page
+            .Select(c => new ConversationSummary(
+                c.Id, c.ChapterSlug, Title(c.FirstQuestion), c.CreatedAt, c.LastMessageAt ?? c.CreatedAt))
+            .ToList());
+    }
+
     private static async Task<IResult> GetConversationAsync(
         Guid id, ClaimsPrincipal user, OrbitNetDbContext db, CancellationToken ct)
     {
@@ -166,6 +216,18 @@ public static class ChatEndpoints
         OrbitNetDbContext db, Guid conversationId, Guid? userId, CancellationToken ct) =>
         db.Conversations.SingleOrDefaultAsync(
             c => c.Id == conversationId && (c.UserId == null || c.UserId == userId), ct);
+
+    /// <summary>Emoji gibi iki <c>char</c>'lık karakterler ortadan bölünmez.</summary>
+    private static string Title(string? question)
+    {
+        if (question is null || question.Length <= TitleLength)
+        {
+            return question ?? string.Empty;
+        }
+
+        var length = char.IsHighSurrogate(question[TitleLength - 1]) ? TitleLength - 1 : TitleLength;
+        return question[..length];
+    }
 
     private static string Snippet(string content) =>
         content.Length <= SnippetLength ? content : content[..SnippetLength].TrimEnd() + "…";

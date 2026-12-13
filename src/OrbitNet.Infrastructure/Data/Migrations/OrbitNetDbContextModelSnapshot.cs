@@ -567,6 +567,39 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                     b.ToTable("quizzes", (string)null);
                 });
 
+            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.QuizAnswer", b =>
+                {
+                    b.Property<Guid>("AttemptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("attempt_id");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("question_id");
+
+                    b.Property<DateTimeOffset>("AnsweredAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_correct");
+
+                    b.Property<int>("SelectedIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("selected_index");
+
+                    b.HasKey("AttemptId", "QuestionId")
+                        .HasName("pk_quiz_answers");
+
+                    b.HasIndex("QuestionId")
+                        .HasDatabaseName("ix_quiz_answers_question_id");
+
+                    b.ToTable("quiz_answers", (string)null);
+                });
+
             modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.QuizAttempt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -574,15 +607,9 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<JsonElement>("Answers")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("answers");
-
-                    b.Property<DateTimeOffset>("CompletedAt")
-                        .ValueGeneratedOnAdd()
+                    b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("completed_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("completed_at");
 
                     b.Property<Guid>("QuizId")
                         .HasColumnType("uuid")
@@ -748,13 +775,13 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("best_score");
 
-                    b.Property<int>("CommunicationLevel")
-                        .HasColumnType("integer")
-                        .HasColumnName("communication_level");
-
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
+
+                    b.Property<bool>("QuizPassed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("quiz_passed");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -911,6 +938,23 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                         .WithMany()
                         .HasForeignKey("UserId")
                         .HasConstraintName("fk_quizzes_users_user_id");
+                });
+
+            modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.QuizAnswer", b =>
+                {
+                    b.HasOne("OrbitNet.Infrastructure.Data.Entities.QuizAttempt", null)
+                        .WithMany()
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_answers_quiz_attempts_attempt_id");
+
+                    b.HasOne("OrbitNet.Infrastructure.Data.Entities.QuizQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quiz_answers_quiz_questions_question_id");
                 });
 
             modelBuilder.Entity("OrbitNet.Infrastructure.Data.Entities.QuizAttempt", b =>
