@@ -1,5 +1,6 @@
 using Markdig;
 using OrbitNet.Core.Indexing;
+using OrbitNet.Core.Text;
 
 namespace OrbitNet.Infrastructure.Indexing.Chunking;
 
@@ -7,10 +8,12 @@ public sealed class DocfxMarkdownChunker : IChunker
 {
     private readonly MarkdownPipeline _pipeline;
     private readonly ChunkingOptions _options;
+    private readonly ITokenCounter _tokenCounter;
 
-    public DocfxMarkdownChunker(ChunkingOptions options, MarkdownPipeline? pipeline = null)
+    public DocfxMarkdownChunker(ChunkingOptions options, ITokenCounter tokenCounter, MarkdownPipeline? pipeline = null)
     {
         _options = options;
+        _tokenCounter = tokenCounter;
         _pipeline = pipeline ?? MarkdownPipelineFactory.Default;
     }
 
@@ -30,10 +33,13 @@ public sealed class DocfxMarkdownChunker : IChunker
         // 2. Geçiş: Kısa girişleri alt bölümlerle birleştir
         var mergedSections = SectionMerger.Merge(sections, _options.ShortIntroThreshold);
 
-        var drafts = new List<ChunkDraft>(mergedSections.Count);
+        // 3. Geçiş: Üst sınırı aşan bölümleri blok/tablo sınırlarından böl
+        var finalSections = SectionSplitter.Split(mergedSections, _options.MaxChunkSize, _tokenCounter);
+
+        var drafts = new List<ChunkDraft>(finalSections.Count);
         var ordinal = 0;
 
-        foreach (var section in mergedSections)
+        foreach (var section in finalSections)
         {
             var cleanedText = MarkdownCleaner.Clean(section.RawMarkdown);
             if (string.IsNullOrWhiteSpace(cleanedText))
