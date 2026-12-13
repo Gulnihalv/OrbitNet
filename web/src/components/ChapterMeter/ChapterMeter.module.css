@@ -1,0 +1,38 @@
+.meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 180px;
+}
+.top {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-8);
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--krem-400);
+}
+.value {
+    color: var(--yaprak-yesil);
+}
+.bar {
+    display: grid;
+    gap: var(--space-4);
+}
+.slice {
+    height: 8px;
+    background: var(--cizgi-500);
+}
+.filled {
+    background: var(--yaprak-yesil);
+}
+.current {
+    background: var(--sinyal-turuncu);
+}
+.note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--krem-400);
+}

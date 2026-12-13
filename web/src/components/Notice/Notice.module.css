@@ -1,0 +1,39 @@
+.notice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    border: 1px dashed var(--cizgi-300);
+    border-radius: var(--radius-16);
+    padding: var(--space-14) var(--space-18);
+}
+.label {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--sinyal-turuncu);
+}
+.sinyal,
+.hata {
+    /* Ortak biçim; yalnızca etiket metni ayrılır. */
+    border-style: dashed;
+}
+.limit .label {
+    color: var(--kum-sarisi);
+}
+.bilgi {
+    border-style: solid;
+}
+.bilgi .label {
+    color: var(--okyanus-mavi);
+}
+.text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--krem-300);
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+}

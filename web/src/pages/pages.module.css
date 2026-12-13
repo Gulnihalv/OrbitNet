@@ -1,0 +1,252 @@
+.withBottomNav {
+    padding-bottom: 96px;
+}
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-28);
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: var(--space-28) var(--space-32);
+}
+.h1 {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+.h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+.body {
+    margin: 0;
+    max-width: 720px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--krem-300);
+}
+.narrative {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--krem-300);
+}
+.eyebrow {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--yaprak-yesil);
+}
+
+/* Karşılama */
+.hero {
+    position: relative;
+    height: 500px;
+    overflow: hidden;
+}
+.heroText {
+    position: absolute;
+    left: var(--space-32);
+    top: var(--space-36);
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-14);
+}
+.heroEyebrow {
+    font-family: var(--font-pixel);
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--kum-sarisi);
+}
+.heroTitle {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 46px;
+    line-height: 0.95;
+}
+.heroLead {
+    composes: narrative;
+}
+.heroActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-10);
+}
+.promises {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
+}
+.promise {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-14);
+    padding: var(--space-20);
+}
+.promiseNumber {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--yaprak-yesil);
+}
+.promiseTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+.promiseNote {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--krem-400);
+}
+.system {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-28);
+    background: var(--uzay-800);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-20);
+    padding: var(--space-24);
+}
+.systemText {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+}
+.planets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-24);
+}
+.planet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    text-align: center;
+}
+.planetName {
+    font-size: 14px;
+    font-weight: 600;
+}
+.planetState {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--krem-500);
+}
+
+/* Nasıl çalışır */
+.intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    max-width: 760px;
+}
+.measure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-14);
+}
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-12);
+}
+.footnote {
+    margin: 0;
+    font-size: 13px;
+    color: var(--krem-500);
+}
+.notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-24);
+    border-top: 1px solid var(--cizgi-500);
+    padding-top: var(--space-28);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--krem-400);
+}
+.notes p {
+    margin: 0;
+    flex: 1 1 300px;
+}
+.notes a {
+    color: var(--okyanus-mavi);
+}
+
+/* Giriş */
+.login {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-36);
+    min-height: 660px;
+    padding: var(--space-36) var(--space-32);
+}
+.loginSide {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    max-width: 360px;
+}
+.sideTitle {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.1;
+}
+.loginSide .planets {
+    gap: var(--space-16);
+}
+
+@media (max-width: 720px) {
+    .page,
+    .login {
+        padding: var(--space-18) var(--space-16);
+    }
+    .hero {
+        height: 620px;
+    }
+    .heroText {
+        left: var(--space-16);
+        right: var(--space-16);
+        top: var(--space-24);
+    }
+    .heroTitle {
+        font-size: 36px;
+    }
+    .h1 {
+        font-size: 28px;
+    }
+    .promises {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

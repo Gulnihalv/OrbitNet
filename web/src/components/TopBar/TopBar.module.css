@@ -1,0 +1,123 @@
+.bar {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-24);
+    padding: var(--space-18) var(--space-32);
+    border-bottom: 1px solid var(--cizgi-500);
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-10);
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--krem-100);
+}
+.name {
+    font-family: var(--font-pixel);
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    font-size: 14px;
+}
+.menu a {
+    text-decoration: none;
+    padding: var(--space-10) var(--space-14);
+    border-radius: var(--radius-10);
+    color: var(--krem-400);
+}
+.menu a[aria-current] {
+    background: var(--uzay-600);
+    color: var(--krem-100);
+}
+.right {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-16);
+}
+.remaining {
+    font-size: 13px;
+    color: var(--krem-400);
+    padding: var(--space-8) var(--space-12);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+}
+.profile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-daire);
+    background: var(--kum-sarisi);
+    color: var(--uzerine-murekkep);
+    font-weight: 600;
+    text-decoration: none;
+}
+.menuButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-10);
+    border: 1px solid var(--cizgi-400);
+    background: transparent;
+    color: var(--krem-100);
+    cursor: pointer;
+}
+.compact {
+    flex-wrap: nowrap;
+    gap: var(--space-10);
+    padding: var(--space-12) var(--space-16);
+}
+.compact .name {
+    font-size: 18px;
+}
+.compact .right {
+    gap: var(--space-10);
+    flex-wrap: nowrap;
+}
+
+.bottom {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-around;
+    background: var(--uzay-900);
+    border-top: 1px solid var(--cizgi-500);
+    padding: var(--space-8) var(--space-8) calc(var(--space-12) + env(safe-area-inset-bottom));
+}
+.bottom a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    min-width: 64px;
+    min-height: 48px;
+    text-decoration: none;
+    font-size: 12px;
+    color: var(--krem-500);
+}
+.bottom a[aria-current] {
+    color: var(--sinyal-turuncu);
+}
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-daire);
+    background: currentColor;
+}

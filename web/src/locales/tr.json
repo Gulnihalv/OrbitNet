@@ -1,0 +1,158 @@
+{
+  "app": {
+    "name": "OrbitNet",
+    "loading": "Yükleniyor…",
+    "skip": "Geç"
+  },
+  "nav": {
+    "main": "Ana menü",
+    "chat": "Sohbet",
+    "chapters": "Bölümler",
+    "journal": "Keşif günlüğü",
+    "journalShort": "Günlük",
+    "how": "Nasıl çalışır",
+    "howShort": "Nasıl",
+    "login": "Giriş yap",
+    "profile": "Profil",
+    "menu": "Menü",
+    "remaining": "{{count}} soru hakkın var",
+    "remainingShort": "{{count}} soru"
+  },
+  "meter": {
+    "label": "BÖLÜM İLERLEMESİ",
+    "value": "{{done}} / {{total}}",
+    "aria": "Bölüm ilerlemesi: {{total}} bölümden {{done}} tamam"
+  },
+  "cite": "Kaynak {{n}}",
+  "notice": {
+    "sinyal": "SİNYAL ZAYIF",
+    "hata": "BAĞLANTI YOK",
+    "limit": "GÜNLÜK HAK DOLDU",
+    "bilgi": "BİLGİ"
+  },
+  "planetState": {
+    "kilit": "KİLİTLİ",
+    "acik": "AÇIK",
+    "devam": "DEVAM EDİYOR",
+    "bitti": "TAMAMLANDI"
+  },
+  "welcome": {
+    "eyebrow": "EF CORE 10 · TÜRKÇE",
+    "title": "Sorunu Türkçe sor, cevabı kaynağıyla al",
+    "lead": "Netera üç gezegenlik bir sistem. Her gezegen bir bölüm; her bölüm üç görev ve bir quiz.",
+    "ask": "İlk soruyu sor",
+    "how": "Nasıl çalışır",
+    "promises": {
+      "cited": {
+        "title": "Kaynaklı cevap",
+        "note": "Cevabın içindeki yeşil numaralar seni dokümandaki tam paragrafa götürür."
+      },
+      "honest": {
+        "title": "Bulamazsa söyler",
+        "note": "Kayıt yoksa Linq uydurmaz; sinyalin zayıf olduğunu yazar."
+      },
+      "measured": {
+        "title": "Öğrendiğini ölçer",
+        "note": "Her bölümde üç görev ve beş soruluk bir quiz var."
+      }
+    },
+    "system": {
+      "title": "NETERA SİSTEMİ",
+      "note": "Üç bölüm, üç gezegen. Girişsiz birincisini çalışabilirsin.",
+      "chapter": "Bölüm {{number}}"
+    }
+  },
+  "chat": {
+    "heading": "Sohbet",
+    "historyTitle": "SOHBETLER",
+    "historyLabel": "Sohbet geçmişi",
+    "newChat": "Yeni sohbet",
+    "untitled": "Adsız sohbet",
+    "sourcesTitle": "KAYNAKLAR",
+    "sourcesEmpty": "Cevap geldiğinde kaynakları burada görürsün.",
+    "panels": "Geçmiş ve kaynaklar",
+    "close": "Kapat",
+    "activeChapter": "AKTİF BÖLÜM {{number}} · {{done}}/{{total}} GÖREV",
+    "backToChapter": "Bölüme dön",
+    "inputLabel": "Sorunu yaz",
+    "placeholder": "EF Core 10 hakkında bir şey sor…",
+    "send": "Gönder",
+    "note": "Cevaplar yalnızca resmi EF Core 10 dokümanına dayanır; her iddianın kaynağı yanında.",
+    "stop": "Durdur",
+    "stopped": "Cevabı durdurdun.",
+    "helpful": "Faydalı",
+    "notHelpful": "Faydalı değil",
+    "feedbackThanks": "Geri bildirimin kaydedildi.",
+    "feedbackFailed": "Geri bildirim gönderilemedi. Tekrar deneyebilirsin.",
+    "retry": "Tekrar dene",
+    "refusal": "Linq bu soruyu dokümanda bulamadı. Uydurmak yerine söylemeyi tercih eder. Soruyu başka sözcüklerle deneyebilirsin.",
+    "errorLlm": "Dil modeline ulaşılamadı. Sorun bizde; sorunu kaybetmedik.",
+    "errorGeneric": "Cevap alınamadı. Sorun bizde; sorunu kaybetmedik.",
+    "limit": "Bugünlük soru hakkın doldu. Okuma ve alıştırmalar açık kalır.",
+    "limitAction": "Giriş yap, 30 soru hakkı kazan",
+    "loadFailed": "Bu sohbet açılamadı. Silinmiş ya da sana ait olmayabilir. Yeni bir sohbet başlatabilirsin.",
+    "startersTitle": "BUNLARI SORABİLİRSİN",
+    "starters": [
+      "DbContext ne kadar yaşamalı?",
+      "AsNoTracking ne işe yarar?",
+      "SaveChanges bir işlem (transaction) kullanır mı?"
+    ],
+    "voices": [
+      "Linq: Yerlilerin kayıtlarında buldum, işte özeti.",
+      "Linq: Kayıtlarda buldum.",
+      "Linq: Sinyal net; dokümanda bunlar yazıyor."
+    ]
+  },
+  "how": {
+    "title": "Bir sorunun cevaba dönüşmesi",
+    "lead": "OrbitNet bir RAG (getirme destekli üretim) sistemidir. Model cevabı hafızasından değil, resmi EF Core 10 dokümanından bulduğu parçalardan yazar ve her iddianın kaynağını gösterir. Türkçe soru, İngilizce dokümanla eşleştirilir.",
+    "flowLabel": "İşlem adımları",
+    "steps": {
+      "question": { "title": "Soru", "note": "Son 3 tur bağlamıyla birlikte alınır." },
+      "rewrite": {
+        "title": "Yeniden yazma",
+        "note": "Takip sorusu tek başına anlaşılır hâle gelir."
+      },
+      "search": { "title": "Arama", "note": "Vektör ve anahtar kelime araması birlikte." },
+      "rerank": { "title": "Yeniden sıralama", "note": "En ilgili birkaç parça seçilir." },
+      "answer": { "title": "Cevap", "note": "Yalnızca bu parçalara dayanarak yazılır." },
+      "sources": { "title": "Kaynaklar", "note": "Bulamazsa uydurmaz, söyler." }
+    },
+    "measureTitle": "Ölçüyoruz",
+    "measureLead": "Etiketli 100 Türkçe soruluk bir test setiyle her sürüm ölçülür. Sonuçlar ve veri seti açıktır.",
+    "metrics": {
+      "recall": "Recall@5",
+      "mrr": "MRR",
+      "groundedness": "Kaynağa bağlılık",
+      "correctness": "Cevap doğruluğu"
+    },
+    "notMeasured": "Henüz yayımlanmış bir ölçüm yok.",
+    "index": "Etkin indekste {{documents}} doküman ve {{chunks}} parça var.",
+    "noIndex": "Henüz etkin bir indeks yok.",
+    "statsFailed": "Ölçüm bilgileri şu an alınamadı.",
+    "sourceBefore": "Kaynak: Microsoft’un açık EF Core dokümantasyonu (EF Core 10), ",
+    "license": "CC BY 4.0",
+    "sourceAfter": " ile lisanslıdır. Alıntılar İngilizce orijinalinden verilir.",
+    "kvkk": "KVKK: Sorular 30 gün saklanır, IP adresleri yalnızca özetlenmiş hâlde tutulur.",
+    "github": "GitHub"
+  },
+  "login": {
+    "sideTitle": "Netera seni bekliyor",
+    "sideText": "Girişsiz kullanımda yalnızca 1. bölüm açıktır — orada kalabilir, dilediğin kadar çalışabilirsin. Diğer iki bölüm giriş yapınca gelir.",
+    "title": "Giriş yap",
+    "text": "Giriş yaparsan üç bölümün tamamı, günde 30 soru hakkı ve ilerlemen kayıtlı kalır. Başka bir yöntem yok; hesabı GitHub açar.",
+    "button": "GitHub ile giriş",
+    "soon": "Yakında",
+    "noteBefore": "Devam ederek ",
+    "kvkkLink": "KVKK aydınlatma metnini",
+    "noteAfter": " okuduğunu kabul edersin."
+  },
+  "placeholder": {
+    "chapters": "Bölümler",
+    "chapter": "Bölüm",
+    "quiz": "Bölüm quizi",
+    "journal": "Keşif günlüğü",
+    "text": "Bu sayfa hazırlanıyor.",
+    "back": "Sohbete git"
+  }
+}

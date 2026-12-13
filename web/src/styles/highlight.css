@@ -1,0 +1,18 @@
+/* highlight.js sınıfları; renkler token'lardan. */
+.hljs-keyword,
+.hljs-built_in,
+.hljs-literal {
+    color: var(--kum-sarisi);
+}
+.hljs-string,
+.hljs-number {
+    color: var(--yaprak-yesil);
+}
+.hljs-title,
+.hljs-type {
+    color: var(--krem-100);
+    font-weight: 600;
+}
+.hljs-comment {
+    color: var(--krem-500);
+}

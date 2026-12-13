@@ -1,0 +1,28 @@
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-14);
+    padding: var(--space-16);
+}
+.label {
+    font-size: 12px;
+    color: var(--krem-500);
+}
+.value {
+    font-family: var(--font-pixel);
+    font-size: 30px;
+    color: var(--krem-100);
+}
+.kum {
+    color: var(--kum-sarisi);
+}
+.yesil {
+    color: var(--yaprak-yesil);
+}
+.mono {
+    font-family: var(--font-mono);
+    font-size: 24px;
+}

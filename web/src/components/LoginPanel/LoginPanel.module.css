@@ -1,0 +1,45 @@
+.panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-14);
+    max-width: 420px;
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-20);
+    padding: var(--space-32);
+}
+.title {
+    margin: 0;
+    font-family: var(--font-pixel);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.1;
+}
+.text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--krem-300);
+}
+.action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12);
+}
+.soon {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--kum-sarisi);
+}
+.kvkk {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--krem-500);
+}
+.kvkk a {
+    color: var(--okyanus-mavi);
+}

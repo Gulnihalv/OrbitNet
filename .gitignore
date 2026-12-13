@@ -11,6 +11,8 @@ publish/
 # Node
 node_modules/
 web/dist/
+# web build çıktısı
+src/OrbitNet.Api/wwwroot/
 npm-debug.log*
 *.tsbuildinfo
 
