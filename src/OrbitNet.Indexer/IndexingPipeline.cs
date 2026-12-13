@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using OrbitNet.Core.Indexing;
 using OrbitNet.Core.Text;
+using OrbitNet.Infrastructure.Indexing.Chunking;
 using OrbitNet.Infrastructure.Indexing.EfDocs;
 using OrbitNet.Infrastructure.Indexing.Output;
 using OrbitNet.Infrastructure.Indexing.Reporting;
