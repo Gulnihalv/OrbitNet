@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Npgsql;
 using Testcontainers.PostgreSql;
 
 namespace OrbitNet.Infrastructure.Tests;
@@ -19,10 +20,8 @@ public sealed class ApiEndpointTests : IAsyncLifetime
             builder.UseEnvironment(environment);
             builder.UseSetting("Llm:Provider", "Ollama");
             builder.UseSetting("Llm:Model", "test-model");
-            if (connectionString is not null)
-            {
-                builder.UseSetting("ConnectionStrings:Postgres", connectionString);
-            }
+            // Boş değer, Development'ta geliştiricinin user-secrets'ındaki veritabanının kullanılmasını engeller.
+            builder.UseSetting("ConnectionStrings:Postgres", connectionString ?? string.Empty);
         });
 
     [Fact]
@@ -58,6 +57,28 @@ public sealed class ApiEndpointTests : IAsyncLifetime
         var response = await client.GetAsync("/health");
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("Development", true)]
+    [InlineData("Production", false)]
+    public async Task Startup_AppliesMigrations_OnlyInDevelopment(string environment, bool expected)
+    {
+        await using var factory = CreateFactory(environment, _postgres.GetConnectionString());
+        using var client = factory.CreateClient();
+        await client.GetAsync("/health");
+
+        await using var connection = new NpgsqlConnection(_postgres.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("SELECT to_regclass('public.chapters') IS NOT NULL", connection);
+
+        Assert.Equal(expected, await command.ExecuteScalarAsync());
+
+        if (expected)
+        {
+            await using var count = new NpgsqlCommand("SELECT count(*) FROM chapters", connection);
+            Assert.Equal(3L, await count.ExecuteScalarAsync());
+        }
     }
 
     [Fact]

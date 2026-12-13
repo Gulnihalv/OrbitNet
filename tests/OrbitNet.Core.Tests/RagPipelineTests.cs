@@ -6,7 +6,7 @@ public class RagPipelineTests
 {
     private static readonly RagQuery Query = new("DbContext nedir?", [], "10", null, "beginner");
 
-    private static readonly RetrievedChunk Chunk = new(Guid.NewGuid(), "Başlık", "A > B", "https://learn.microsoft.com/x", "içerik", 0.9);
+    private static readonly RetrievedChunk Chunk = new("0123456789abcdef0123456789abcdef", "Başlık", "A > B", "https://learn.microsoft.com/x", "içerik", 0.9);
 
     private static async Task<List<RagEvent>> Run(IReadOnlyList<RetrievedChunk> retrieved)
     {

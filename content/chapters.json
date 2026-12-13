@@ -1,0 +1,68 @@
+[
+  {
+    "ordinal": 1,
+    "slug": "ef-core-dbcontext",
+    "title": "DbContext ve yaşam süresi",
+    "introText": "[Yer tutucu] DbContext ve yaşam süresi bölümünün giriş metni.",
+    "outroText": "[Yer tutucu] DbContext ve yaşam süresi bölümünün kapanış metni.",
+    "unlockRule": null,
+    "sections": [
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
+        "sectionAnchor": "the-dbcontext-lifetime"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
+        "sectionAnchor": "dbcontext-in-dependency-injection-for-aspnet-core"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
+        "sectionAnchor": "avoiding-dbcontext-threading-issues"
+      }
+    ]
+  },
+  {
+    "ordinal": 2,
+    "slug": "ef-core-querying",
+    "title": "Veri sorgulama",
+    "introText": "[Yer tutucu] Veri sorgulama bölümünün giriş metni.",
+    "outroText": "[Yer tutucu] Veri sorgulama bölümünün kapanış metni.",
+    "unlockRule": null,
+    "sections": [
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
+        "sectionAnchor": "tracking-queries"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
+        "sectionAnchor": "no-tracking-queries"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager",
+        "sectionAnchor": "eager-loading"
+      }
+    ]
+  },
+  {
+    "ordinal": 3,
+    "slug": "ef-core-saving",
+    "title": "Veri kaydetme",
+    "introText": "[Yer tutucu] Veri kaydetme bölümünün giriş metni.",
+    "outroText": "[Yer tutucu] Veri kaydetme bölümünün kapanış metni.",
+    "unlockRule": null,
+    "sections": [
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/saving/basic",
+        "sectionAnchor": "adding-data"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/saving/basic",
+        "sectionAnchor": "updating-data"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/ef/core/change-tracking",
+        "sectionAnchor": "entity-states"
+      }
+    ]
+  }
+]

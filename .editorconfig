@@ -39,6 +39,10 @@ dotnet_naming_symbols.interfaces.applicable_kinds = interface
 dotnet_naming_style.begins_with_i.required_prefix = I
 dotnet_naming_style.begins_with_i.capitalization = pascal_case
 
+# EF Core'un ürettiği migration dosyaları analiz dışında
+[**/Migrations/*.cs]
+generated_code = true
+
 # Test projelerinde alt çizgili test adlarına izin ver
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
