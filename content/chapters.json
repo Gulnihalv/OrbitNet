@@ -3,8 +3,11 @@
     "ordinal": 1,
     "slug": "ef-core-dbcontext",
     "title": "DbContext ve yaşam süresi",
-    "planet": { "seed": 1042, "palette": "verdant" },
-    "introText": "Netera'ya iniş tamam! Yerlilerle her konuşma bir DbContext ile açılıyor; Linq önce onun ne zaman doğup ne zaman kapandığını çözmek istiyor.",
+    "planet": {
+      "seed": 1042,
+      "palette": "verdant"
+    },
+    "introText": "Netera sistemine hoş geldin! İlk gezegende her konuşma bir DbContext ile açılıyor; Linq önce onun ne zaman doğup ne zaman kapandığını çözmek istiyor.",
     "outroText": "İlk kelimeler yerine oturdu; yerliler artık seni selamlıyor.",
     "unlockRule": null,
     "tasks": [
@@ -12,69 +15,72 @@
         "key": "dbcontext-lifetime",
         "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
         "sectionAnchor": "the-dbcontext-lifetime",
-        "goal": "[Yer tutucu] dbcontext-lifetime görevinin hedefi.",
-        "summary": "[Yer tutucu] dbcontext-lifetime görevinin özeti.",
+        "goal": "DbContext'in neden kısa ömürlü olduğunu ve bir iş biriminin adımlarını açıklayabilmek.",
+        "summary": "Bir DbContext örneğinin ömrü oluşturulduğunda başlar, dispose edildiğinde biter. Tek bir iş birimi (unit of work) için tasarlandığından genellikle çok kısa yaşar. Tipik akış şöyledir: bağlam oluşturulur, sorgudan dönen ya da eklenen varlıklar izlenir, varlıklar değiştirilir, SaveChanges çağrılır ve bağlam dispose edilir. Dispose etmek yönetilmeyen kaynakları serbest bırakır ve bellek sızıntılarını önler. EF Core'un fırlattığı bir InvalidOperationException bağlamı kurtarılamaz bir duruma sokabilir; böyle bir hatadan sonra bağlam kullanılmaya devam edilmez.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "DbContext neden uzun süre açık tutulmamalı?",
+          "Unit of work ne demek, EF Core'da nasıl işliyor?",
+          "DbContext'i dispose etmezsem ne olur?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "Bağlamın kapsam bitince otomatik olarak dispose edilmesini sağlayan anahtar kelimeyi yaz.",
+          "code": "{{_}} var context = new BloggingContext();\nvar blog = await context.Blogs.SingleAsync(b => b.BlogId == 1);\nblog.Rating = 5;\nawait context.SaveChangesAsync();",
           "acceptedAnswers": [
-            "cevap"
+            "using"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "Bağlamın ömrü dispose edildiğinde biter. C#'ta bir nesnenin kapsam sonunda kendiliğinden dispose edilmesini hangi deyim sağlar?",
+            "Bu kelimeyi dosyaların en üstündeki namespace içe aktarmalarında da görürsün."
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "using var ile tanımlanan bağlam, kapsam sona erdiğinde Dispose edilir. Böylece iş birimi kapanır ve bağlamın tuttuğu kaynaklar serbest kalır."
         }
       },
       {
-        "key": "dbcontext-dependency-injection",
+        "key": "dbcontext-di",
         "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
         "sectionAnchor": "dbcontext-in-dependency-injection-for-aspnet-core",
-        "goal": "[Yer tutucu] dbcontext-dependency-injection görevinin hedefi.",
-        "summary": "[Yer tutucu] dbcontext-dependency-injection görevinin özeti.",
+        "goal": "ASP.NET Core'da DbContext'i bağımlılık enjeksiyonuna kaydedip bir servise enjekte edebilmek.",
+        "summary": "Web uygulamalarında genellikle her HTTP isteği bir iş birimine karşılık gelir; bu yüzden bağlamın ömrünü isteğe bağlamak iyi bir varsayılandır. Program.cs içinde AddDbContext ile bağlam scoped servis olarak kaydedilir ve veritabanı sağlayıcısı burada seçilir. Bağlam sınıfının DbContextOptions<T> alan public bir yapıcısı olmalıdır; AddDbContext'teki ayarlar bağlama bu yoldan ulaşır. Bağlam daha sonra controller'lara ve diğer servislere yapıcı üzerinden enjekte edilir. Sonuçta her istek için yeni bir bağlam oluşur ve istek bitince dispose edilir.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "AddDbContext bağlamı hangi yaşam süresiyle kaydeder?",
+          "DbContextOptions alan yapıcı neden gerekli?",
+          "Bir controller'a DbContext nasıl enjekte edilir?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "ApplicationDbContext'i ASP.NET Core servis kapsayıcısına kaydeden metodu yaz.",
+          "code": "builder.Services.{{_}}<ApplicationDbContext>(options =>\n    options.UseSqlServer(connectionString));",
           "acceptedAnswers": [
-            "cevap"
+            "AddDbContext"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "Servis kapsayıcısına kayıt yapan genişletme metotlarının adı genellikle 'Add' ile başlar.",
+            "Metot adı, kaydettiği şeyin türünü de içerir: bir veritabanı bağlamı."
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "AddDbContext, bağlamı varsayılan olarak scoped kaydeder: her HTTP isteği kendi ApplicationDbContext örneğini alır ve istek bitince bu örnek dispose edilir."
         }
       },
       {
         "key": "dbcontext-threading",
         "url": "https://learn.microsoft.com/en-us/ef/core/dbcontext-configuration",
         "sectionAnchor": "avoiding-dbcontext-threading-issues",
-        "goal": "[Yer tutucu] dbcontext-threading görevinin hedefi.",
-        "summary": "[Yer tutucu] dbcontext-threading görevinin özeti.",
+        "goal": "Aynı DbContext'in eşzamanlı kullanımından doğan hataları tanıyıp önleyebilmek.",
+        "summary": "EF Core aynı DbContext örneği üzerinde paralel işlemleri desteklemez; paralel çalışan async sorgular da buna dahildir. Eşzamanlı kullanım fark edilirse 'A second operation started on this context…' mesajlı bir InvalidOperationException alırsın; fark edilmezse veri bozulması bile olabilir. En sık hata, bir async metodu beklemeden aynı bağlamla başka bir işe geçmektir. Kural basit: async çağrıları hemen await et, paralel çalışacak işler için ayrı bağlam örnekleri kullan. ASP.NET Core'da scoped kayıt çoğu durumda güvenlidir, çünkü her istek kendi bağlamını alır.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "'A second operation started on this context' hatası neden çıkar?",
+          "Paralel sorgular çalıştırmam gerekirse ne yapmalıyım?",
+          "Blazor Server'da DbContext kullanımı neden farklı?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "İlk sorgunun, aynı bağlamla ikinci işe geçmeden önce bitmesini sağla.",
+          "code": "var blogs = {{_}} context.Blogs.ToListAsync();\nvar posts = await context.Posts.ToListAsync();",
           "acceptedAnswers": [
-            "cevap"
+            "await"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "ToListAsync bir Task döndürür. Bağlamla başka bir işe geçmeden önce bu Task'ın tamamlanması gerekir.",
+            "Doküman, EF Core'un async metotlarının her zaman hemen beklenmesini söyler. C#'ta beklemek için hangi kelime kullanılır?"
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "await ile ilk sorgu tamamlanmadan ikinci sorgu başlamaz; böylece aynı bağlam üzerinde iki işlem aynı anda çalışmaz."
         }
       }
     ]
@@ -83,7 +89,10 @@
     "ordinal": 2,
     "slug": "ef-core-querying",
     "title": "Veri sorgulama",
-    "planet": { "seed": 2318, "palette": "desert" },
+    "planet": {
+      "seed": 2318,
+      "palette": "desert"
+    },
     "introText": "Yerliler sorulara bayılıyor, ama cevabı nasıl taşıdığın da önemli. Sıradaki görev: doğru soruyu doğru biçimde sormak.",
     "outroText": "Sorgu dili çözüldü; iletişim seviyen bir kademe yükseldi.",
     "unlockRule": null,
@@ -92,69 +101,74 @@
         "key": "tracking-queries",
         "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
         "sectionAnchor": "tracking-queries",
-        "goal": "[Yer tutucu] tracking-queries görevinin hedefi.",
-        "summary": "[Yer tutucu] tracking-queries görevinin özeti.",
+        "goal": "İzlenen bir sorgunun aynı varlık için nasıl davrandığını ve değişikliklerin nasıl kaydedildiğini açıklayabilmek.",
+        "summary": "Varlık tipi döndüren sorgular varsayılan olarak izlenir (tracking). İzlenen bir varlıkta yaptığın değişiklik, SaveChanges çağrıldığında veritabanına yazılır. Sorgu sonucu geldiğinde EF Core varlığın bağlamda zaten olup olmadığına bakar; varsa aynı örneği döndürür. Bu durumda bağlamdaki değerlerin üzerine veritabanından gelen değerler yazılmaz. Bağlama eklenmiş ama henüz kaydedilmemiş varlıklar sorgu sonuçlarında yer almaz.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "Tracking sorgu ne demek?",
+          "Aynı varlığı iki kez sorgularsam ne olur?",
+          "Bağlama eklediğim ama kaydetmediğim bir varlık sorguda görünür mü?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "Aynı bağlamda aynı blog iki kez sorgulanıyor. Ekrana ne yazılır?",
+          "code": "var first = await context.Blogs.SingleAsync(x => x.BlogId == 1);\nvar second = await context.Blogs.SingleAsync(x => x.BlogId == 1);\nConsole.WriteLine(ReferenceEquals(first, second)); // {{_}}",
           "acceptedAnswers": [
-            "cevap"
+            "True",
+            "true"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "İkinci sorgu geldiğinde EF Core, bu blogun bağlamda zaten izlenip izlenmediğine bakar.",
+            "Doküman: varlık bağlamda bulunursa yeni bir nesne oluşturulmaz, aynı örnek döndürülür."
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "True yazılır. İzlenen sorguda EF Core, bağlamda zaten bulunan varlığın aynı örneğini döndürür; ikinci sorgu yeni bir Blog nesnesi oluşturmaz."
         }
       },
       {
         "key": "no-tracking-queries",
         "url": "https://learn.microsoft.com/en-us/ef/core/querying/tracking",
         "sectionAnchor": "no-tracking-queries",
-        "goal": "[Yer tutucu] no-tracking-queries görevinin hedefi.",
-        "summary": "[Yer tutucu] no-tracking-queries görevinin özeti.",
+        "goal": "Salt okunur senaryolarda izlenmeyen sorguyu ne zaman ve nasıl kullanacağını bilmek.",
+        "summary": "Sonuçları yalnızca okuyacaksan ve güncellemeyeceksen izlenmeyen (no-tracking) sorgu kullanmalısın. Değişiklik izleme bilgisi kurulmadığı için bu sorgular genellikle daha hızlıdır. Tek bir sorguyu AsNoTracking ile izlenmeyen yapabilirsin. İzlenmeyen sorgu, bağlamdaki yerel değişiklikleri ve eklenmiş varlıkları dikkate almaz; sonucu doğrudan veritabanındaki duruma göre verir. Varsayılan davranışı bağlam düzeyinde ChangeTracker.QueryTrackingBehavior ile de değiştirebilirsin.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "AsNoTracking ne zaman kullanılmalı?",
+          "İzlenmeyen sorgular neden daha hızlı?",
+          "Tüm sorguları varsayılan olarak izlenmeyen yapabilir miyim?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "Bu blog listesi yalnızca ekranda gösterilecek. Sorguyu izlenmeyen yap.",
+          "code": "var blogs = await context.Blogs\n    .{{_}}()\n    .ToListAsync();",
           "acceptedAnswers": [
-            "cevap"
+            "AsNoTracking",
+            "AsNoTrackingWithIdentityResolution"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "Listeyi değiştirmeyeceğin için değişiklik izleme kurmaya gerek yok.",
+            "Metodun adı 'As' ile başlar ve izlemenin olmadığını söyler."
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "AsNoTracking ile EF Core sonuçlar için değişiklik izleme bilgisi kurmaz; salt okunur listelerde sorgu genellikle daha hızlı çalışır."
         }
       },
       {
         "key": "eager-loading",
         "url": "https://learn.microsoft.com/en-us/ef/core/querying/related-data/eager",
         "sectionAnchor": "eager-loading",
-        "goal": "[Yer tutucu] eager-loading görevinin hedefi.",
-        "summary": "[Yer tutucu] eager-loading görevinin özeti.",
+        "goal": "Include ile ilişkili verileri aynı sorguda yükleyebilmek.",
+        "summary": "İlişkili verileri sorgu sonucuna dahil etmek için Include metodu kullanılır; örneğin bloglarla birlikte Posts gezinme özelliği de dolu gelir. Birden fazla ilişkiyi Include'ları art arda yazarak aynı sorguda yükleyebilirsin. EF Core, bağlama daha önce yüklenmiş varlıkları gezinme özelliklerine otomatik bağlar (fix-up); bu yüzden açıkça Include etmesen de bir özellik dolu gelebilir. Bir koleksiyonu tek sorguda eager yüklemek performans sorunlarına yol açabilir; bunun için tek ve bölünmüş sorgular (split queries) konusuna bakılır.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "Include ne işe yarar?",
+          "Birden fazla ilişkiyi aynı sorguda nasıl yüklerim?",
+          "Include yazmadığım halde gezinme özelliği neden dolu geldi?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "Blogları yazılarıyla (Posts) birlikte tek sorguda getir.",
+          "code": "var blogs = await context.Blogs\n    .{{_}}(blog => blog.Posts)\n    .ToListAsync();",
           "acceptedAnswers": [
-            "cevap"
+            "Include"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "Yazıları blogla birlikte sorgu sonucuna 'dahil etmek' istiyorsun.",
+            "Metodun adı İngilizcede 'dahil et' anlamına gelir."
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "Include(blog => blog.Posts) ile dönen her blogun Posts özelliği aynı sorguda yüklenir."
         }
       }
     ]
@@ -163,78 +177,84 @@
     "ordinal": 3,
     "slug": "ef-core-saving",
     "title": "Veri kaydetme",
-    "planet": { "seed": 3571, "palette": "ice" },
+    "planet": {
+      "seed": 3571,
+      "palette": "ice"
+    },
     "introText": "Konuşmak yetmez, söylediklerin kalıcı olmalı. Linq, Netera'da bir şeyi nasıl ekleyip güncelleyeceğinizi merak ediyor.",
-    "outroText": "Netera'ya ilk izini bıraktın; yerliler adını kayıtlara geçirdi.",
+    "outroText": "Netera sisteminde ilk izini bıraktın; yerliler adını kayıtlara geçirdi.",
     "unlockRule": null,
     "tasks": [
       {
         "key": "adding-data",
         "url": "https://learn.microsoft.com/en-us/ef/core/saving/basic",
         "sectionAnchor": "adding-data",
-        "goal": "[Yer tutucu] adding-data görevinin hedefi.",
-        "summary": "[Yer tutucu] adding-data görevinin özeti.",
+        "goal": "Yeni bir varlığı bağlama ekleyip veritabanına kaydedebilmek.",
+        "summary": "Yeni bir varlık eklemek için DbSet üzerindeki Add metodu kullanılır. Veri, SaveChanges çağrılınca veritabanına eklenir. Add, Attach ve Update metotları kendilerine verilen varlıkla bağlantılı tüm grafik üzerinde çalışır. Yalnızca tek bir varlığın durumunu ayarlamak istersen context.Entry(blog).State özelliğini kullanabilirsin.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "Add çağrısı veriyi hemen veritabanına yazar mı?",
+          "Add ile Attach arasındaki fark ne?",
+          "İlişkili varlıklarla birlikte nasıl ekleme yaparım?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "Yeni blogu bağlama ekle.",
+          "code": "var blog = new Blog { Url = \"http://example.com\" };\ncontext.Blogs.{{_}}(blog);\nawait context.SaveChangesAsync();",
           "acceptedAnswers": [
-            "cevap"
+            "Add"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "Blog henüz veritabanında yok; bağlama bunun yeni bir varlık olduğunu bildirmen gerek.",
+            "DbSet üzerinde 'ekle' anlamına gelen üç harfli metot."
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "Add, blogu Added durumunda izlemeye başlar; SaveChanges çağrılınca blog veritabanına eklenir."
         }
       },
       {
         "key": "updating-data",
         "url": "https://learn.microsoft.com/en-us/ef/core/saving/basic",
         "sectionAnchor": "updating-data",
-        "goal": "[Yer tutucu] updating-data görevinin hedefi.",
-        "summary": "[Yer tutucu] updating-data görevinin özeti.",
+        "goal": "İzlenen bir varlığı ayrı bir Update çağrısı olmadan güncelleyebilmek.",
+        "summary": "EF Core, bağlamın izlediği mevcut bir varlıktaki değişiklikleri kendiliğinden algılar. Buna veritabanından sorguladığın varlıklar ve daha önce eklenip kaydedilmiş varlıklar dahildir. Güncellemek için özelliklere yeni değer atayıp SaveChanges çağırman yeterlidir. İzlenen bir varlık için ayrıca Update çağırman gerekmez.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "İzlenen bir varlığı güncellemek için Update çağırmam gerekir mi?",
+          "EF Core değişiklikleri nasıl algılıyor?",
+          "AsNoTracking ile aldığım bir varlığı nasıl güncellerim?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "Blogun adresini değiştirdin. Değişikliği veritabanına yazan çağrıyı tamamla.",
+          "code": "var blog = await context.Blogs.SingleAsync(b => b.Url == \"http://example.com\");\nblog.Url = \"http://example.com/blog\";\nawait context.{{_}}();",
           "acceptedAnswers": [
-            "cevap"
+            "SaveChangesAsync"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "Blog izlenen bir sorgudan geldi ve değişikliği EF Core zaten biliyor. Geriye yalnızca bağlama 'kaydet' demek kalıyor.",
+            "Metot async; adı 'Save' ile başlar ve 'Async' ile biter."
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "SaveChangesAsync, izlenen bloğun değişen Url özelliğini algılar ve veritabanında günceller; ayrıca Update çağırmak gerekmez."
         }
       },
       {
         "key": "entity-states",
         "url": "https://learn.microsoft.com/en-us/ef/core/change-tracking",
         "sectionAnchor": "entity-states",
-        "goal": "[Yer tutucu] entity-states görevinin hedefi.",
-        "summary": "[Yer tutucu] entity-states görevinin özeti.",
+        "goal": "Bir varlığın durumlarını ve SaveChanges'te her durumun ne yaptığını bilmek.",
+        "summary": "Her varlığın bir durumu (EntityState) vardır. Detached varlıkları bağlam izlemez. Added varlıklar yenidir ve SaveChanges'te eklenir. Unchanged varlıklar sorgudan geldiğinden beri değişmemiştir; sorgudan dönen her varlık bu durumda başlar. Modified varlıklar değişmiştir ve SaveChanges'te güncellenir; Deleted varlıklar ise silinir. EF Core değişiklikleri özellik düzeyinde izler: tek bir özellik değiştiyse yalnızca o değer güncellenir.",
         "starterQuestions": [
-          "[Yer tutucu] Birinci başlangıç sorusu?",
-          "[Yer tutucu] İkinci başlangıç sorusu?"
+          "Sorgudan dönen bir varlık hangi durumda başlar?",
+          "Modified durumunda tüm kolonlar mı güncellenir?",
+          "Detached ne demek?"
         ],
         "exercise": {
-          "prompt": "[Yer tutucu] Boşluğa \"cevap\" yaz.",
-          "code": "// Yer tutucu\n{{_}}",
+          "prompt": "Blogun puanını değiştirdikten sonra durumu ne olur?",
+          "code": "var blog = await context.Blogs.SingleAsync(b => b.BlogId == 1);\nConsole.WriteLine(context.Entry(blog).State); // Unchanged\nblog.Rating = 5;\nConsole.WriteLine(context.Entry(blog).State); // {{_}}",
           "acceptedAnswers": [
-            "cevap"
+            "Modified"
           ],
           "hints": [
-            "[Yer tutucu] Birinci ipucu.",
-            "[Yer tutucu] İkinci ipucu."
+            "Blog sorgudan geldiğinde Unchanged'dı. Şimdi bir özelliği değişti.",
+            "Doküman: sorgudan geldiğinden beri değişen varlıklar SaveChanges'te güncellenir. Bu durumun adı ne?"
           ],
-          "solution": "[Yer tutucu] Çözüm açıklaması."
+          "solution": "Modified. Rating değiştiği için blog Modified durumuna geçer; SaveChanges çağrılınca yalnızca Rating kolonu güncellenir."
         }
       }
     ]
