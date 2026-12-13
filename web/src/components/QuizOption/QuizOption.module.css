@@ -1,0 +1,37 @@
+.option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    width: 100%;
+    min-height: 56px;
+    text-align: left;
+    padding: var(--space-14) var(--space-18);
+    border-radius: var(--radius-12);
+    border: 1px solid var(--cizgi-400);
+    background: var(--uzay-700);
+    color: var(--krem-100);
+    font-size: 15px;
+    cursor: pointer;
+}
+.option:disabled {
+    cursor: default;
+}
+.dogru {
+    border: 2px solid var(--yaprak-yesil);
+    background: var(--dogru-zemin);
+}
+.yanlis {
+    border: 2px solid var(--sinyal-turuncu);
+    background: var(--yanlis-zemin);
+}
+.check,
+.cross {
+    display: flex;
+    flex: none;
+}
+.check {
+    color: var(--yaprak-yesil);
+}
+.cross {
+    color: var(--sinyal-turuncu);
+}

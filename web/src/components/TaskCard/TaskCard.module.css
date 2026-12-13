@@ -1,0 +1,51 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    width: 100%;
+    text-align: left;
+    background: var(--uzay-700);
+    border: 1px solid var(--cizgi-500);
+    border-radius: var(--radius-14);
+    padding: var(--space-16) var(--space-18);
+    color: var(--krem-100);
+    cursor: pointer;
+}
+.selected {
+    border-color: var(--sinyal-turuncu);
+}
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+}
+.number {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--krem-500);
+}
+.check {
+    display: flex;
+    color: var(--yaprak-yesil);
+}
+.goal {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.state {
+    font-family: var(--font-pixel);
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--krem-500);
+}
+.baslamadi .state {
+    color: var(--krem-500);
+}
+.devam .state {
+    color: var(--sinyal-turuncu);
+}
+.tamamlandi .state {
+    color: var(--yaprak-yesil);
+}

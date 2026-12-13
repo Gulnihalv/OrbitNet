@@ -9,7 +9,19 @@ public sealed record ProgressResponse(
     int TotalPoints,
     int CompletedChapters,
     IReadOnlyList<ProgressChapter> Chapters,
-    IReadOnlyList<ProgressAttempt> QuizHistory);
+    IReadOnlyList<ProgressAttempt> QuizHistory,
+    ProgressStats Stats,
+    IReadOnlyList<BadgeResponse> Badges,
+    IReadOnlyList<ActivityResponse> RecentActivity);
+
+/// <summary><c>QuizAccuracy</c> 0 ile 1 arasındadır; hiç soru cevaplanmadıysa null.</summary>
+public sealed record ProgressStats(
+    int TotalPoints, int StreakDays, int TasksCompleted, int TasksTotal, double? QuizAccuracy);
+
+public sealed record BadgeResponse(string Kind, bool Earned);
+
+/// <summary><c>ChapterSlug</c> olayın bölümü bulunamıyorsa null.</summary>
+public sealed record ActivityResponse(string Type, string? ChapterSlug, int Points, DateTimeOffset CreatedAt);
 
 public sealed record ProgressChapter(string Slug, string Title, ChapterProgressResponse? Progress);
 

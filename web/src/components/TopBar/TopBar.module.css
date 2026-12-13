@@ -63,7 +63,8 @@
     font-weight: 600;
     text-decoration: none;
 }
-.menuButton {
+.menuButton,
+.themeButton {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -74,6 +75,9 @@
     background: transparent;
     color: var(--krem-100);
     cursor: pointer;
+}
+.themeButton {
+    flex: none;
 }
 .compact {
     flex-wrap: nowrap;

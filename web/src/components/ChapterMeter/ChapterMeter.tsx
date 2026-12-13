@@ -10,9 +10,11 @@ interface ChapterMeterProps {
     /** Yalnızca çubuk; sayı sayfada zaten yazıyorsa. */
     bare?: boolean;
     note?: string;
+    /** Çubuk bölümden başka bir şey sayıyorsa (quiz soruları). */
+    ariaLabel?: string;
 }
 
-export function ChapterMeter({ done, total, current, bare, note }: ChapterMeterProps) {
+export function ChapterMeter({ done, total, current, bare, note, ariaLabel }: ChapterMeterProps) {
     const { t } = useTranslation();
 
     return (
@@ -26,7 +28,7 @@ export function ChapterMeter({ done, total, current, bare, note }: ChapterMeterP
             <div
                 className={styles.bar}
                 role="img"
-                aria-label={t('meter.aria', { done, total })}
+                aria-label={ariaLabel ?? t('meter.aria', { done, total })}
                 style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
             >
                 {Array.from({ length: total }, (_, i) => (

@@ -10,9 +10,20 @@ interface ComposerProps {
     /** Gönderme kapalı; yazmaya devam edilebilir. */
     disabled?: boolean;
     maxLength?: number;
+    /** Sohbet dışında kullanılırken. */
+    placeholder?: string;
+    note?: string;
 }
 
-export function Composer({ value, onChange, onSubmit, disabled, maxLength }: ComposerProps) {
+export function Composer({
+    value,
+    onChange,
+    onSubmit,
+    disabled,
+    maxLength,
+    placeholder,
+    note,
+}: ComposerProps) {
     const { t } = useTranslation();
     const id = useId();
     const canSend = !disabled && value.trim().length > 0;
@@ -41,7 +52,7 @@ export function Composer({ value, onChange, onSubmit, disabled, maxLength }: Com
                     rows={2}
                     value={value}
                     maxLength={maxLength}
-                    placeholder={t('chat.placeholder')}
+                    placeholder={placeholder ?? t('chat.placeholder')}
                     onChange={(event) => onChange(event.target.value)}
                     onKeyDown={onKeyDown}
                 />
@@ -54,7 +65,7 @@ export function Composer({ value, onChange, onSubmit, disabled, maxLength }: Com
                     <ArrowIcon size={20} />
                 </button>
             </form>
-            <p className={styles.note}>{t('chat.note')}</p>
+            <p className={styles.note}>{note ?? t('chat.note')}</p>
         </div>
     );
 }

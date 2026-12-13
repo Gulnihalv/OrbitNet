@@ -3,6 +3,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+/** Tasarımdaki tema adı → web'deki `data-theme` değeri. */
+const THEMES = { dark: 'gece', light: 'aydinlik' };
+
 export function buildTokensCss(tokens) {
     const colors = tokens.color.tokens;
     const shadows = tokens.shadow.tokens;
@@ -11,14 +14,14 @@ export function buildTokensCss(tokens) {
         typeof token.value === 'string' ? token.value : token.value[theme];
 
     const base = [
-        ...themed.map((t) => [t.name, themeValue(t, 'gece')]),
+        ...themed.map((t) => [t.name, themeValue(t, THEMES.dark)]),
         ...Object.entries(tokens.type.families).map(([name, value]) => [`font-${name}`, value]),
         ...tokens.spacing.tokens.map((t) => [t.name, t.value]),
         ...tokens.radius.tokens.map((t) => [t.name, t.value]),
     ];
     const light = themed
         .filter((t) => typeof t.value !== 'string')
-        .map((t) => [t.name, t.value.aydinlik]);
+        .map((t) => [t.name, t.value[THEMES.light]]);
 
     const block = (selector, scheme, entries) =>
         `${selector} {\n  color-scheme: ${scheme};\n${entries

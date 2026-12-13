@@ -248,6 +248,18 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActivityResponse: {
+            type: string;
+            chapterSlug: null | string;
+            /** Format: int32 */
+            points: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        BadgeResponse: {
+            kind: string;
+            earned: boolean;
+        };
         ChapterDetail: {
             /** Format: int32 */
             ordinal: number;
@@ -477,6 +489,21 @@ export interface components {
             completedChapters: number;
             chapters: components["schemas"]["ProgressChapter"][];
             quizHistory: components["schemas"]["ProgressAttempt"][];
+            stats: components["schemas"]["ProgressStats"];
+            badges: components["schemas"]["BadgeResponse"][];
+            recentActivity: components["schemas"]["ActivityResponse"][];
+        };
+        ProgressStats: {
+            /** Format: int32 */
+            totalPoints: number;
+            /** Format: int32 */
+            streakDays: number;
+            /** Format: int32 */
+            tasksCompleted: number;
+            /** Format: int32 */
+            tasksTotal: number;
+            /** Format: double */
+            quizAccuracy: null | number;
         };
         QuizAnswerRequest: {
             /** Format: uuid */

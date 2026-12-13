@@ -59,7 +59,10 @@
     padding: var(--space-14) var(--space-16);
     line-height: 1.6;
     color: var(--krem-200);
-    white-space: pre-wrap;
+    /* Kod satırı bölünmez; dar ekranda blok yatay kayar. */
+    white-space: pre;
+    overflow-x: auto;
+    overflow-wrap: normal;
 }
 .card pre code {
     background: transparent;

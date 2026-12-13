@@ -5,6 +5,14 @@
     <UserSecretsId>orbitnet-api</UserSecretsId>
   </PropertyGroup>
 
+  <!--
+    Arayüz wwwroot'tan düz dosya olarak sunulur. Static web assets açıkken derlemede üretilen liste,
+    wwwroot sonradan silinince API'yi açılışta düşürüyor.
+  -->
+  <PropertyGroup>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />

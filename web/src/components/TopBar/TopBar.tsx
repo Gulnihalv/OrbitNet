@@ -2,9 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import mark from '../../assets/orbitnet-isaret.svg';
 import { cx } from '../../lib/cx';
+import { useTheme } from '../../lib/theme';
 import { Button } from '../Button/Button';
 import { ChapterMeter } from '../ChapterMeter/ChapterMeter';
-import { MenuIcon } from '../Icon/icons';
+import { MenuIcon, MoonIcon, SunIcon } from '../Icon/icons';
 import styles from './TopBar.module.css';
 
 interface TopBarProps {
@@ -30,6 +31,8 @@ export function TopBar({
     menuOpen,
 }: TopBarProps) {
     const { t } = useTranslation();
+    const { theme, toggle } = useTheme();
+    const themeLabel = t(theme === 'dark' ? 'nav.themeLight' : 'nav.themeDark');
 
     return (
         <header className={cx(styles.bar, compact && styles.compact)}>
@@ -52,6 +55,15 @@ export function TopBar({
                         {t(compact ? 'nav.remainingShort' : 'nav.remaining', { count: remaining })}
                     </span>
                 )}
+                <button
+                    type="button"
+                    className={styles.themeButton}
+                    aria-label={themeLabel}
+                    title={themeLabel}
+                    onClick={toggle}
+                >
+                    {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+                </button>
                 {signedIn ? (
                     <Link className={styles.profile} to="/gunluk" aria-label={t('nav.profile')}>
                         {initial}

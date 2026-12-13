@@ -2,7 +2,10 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { HowPage } from './pages/HowPage';
 import { LoginPage } from './pages/LoginPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { ChapterPage } from './pages/ChapterPage';
+import { JournalPage } from './pages/JournalPage';
+import { QuizPage } from './pages/QuizPage';
+import { SystemPage } from './pages/SystemPage';
 import { WelcomePage } from './pages/WelcomePage';
 
 // Markdown ve kod renklendirme yalnızca sohbette gerekir.
@@ -20,10 +23,10 @@ export function App() {
                     </Suspense>
                 }
             />
-            <Route path="/bolumler" element={<PlaceholderPage page="chapters" />} />
-            <Route path="/bolumler/:slug" element={<PlaceholderPage page="chapter" />} />
-            <Route path="/bolumler/:slug/quiz" element={<PlaceholderPage page="quiz" />} />
-            <Route path="/gunluk" element={<PlaceholderPage page="journal" />} />
+            <Route path="/bolumler" element={<SystemPage />} />
+            <Route path="/bolumler/:slug" element={<ChapterPage />} />
+            <Route path="/bolumler/:slug/quiz" element={<QuizPage />} />
+            <Route path="/gunluk" element={<JournalPage />} />
             <Route path="/nasil-calisir" element={<HowPage />} />
             <Route path="/giris" element={<LoginPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
