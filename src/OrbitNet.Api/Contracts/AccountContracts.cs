@@ -1,0 +1,35 @@
+namespace OrbitNet.Api.Contracts;
+
+public sealed record MeResponse(Guid Id, string Login, string? AvatarUrl);
+
+public sealed record ProgressResponse(
+    int TotalPoints,
+    int CompletedChapters,
+    IReadOnlyList<ProgressChapter> Chapters,
+    IReadOnlyList<ProgressAttempt> QuizHistory);
+
+public sealed record ProgressChapter(string Slug, string Title, ChapterProgressResponse? Progress);
+
+public sealed record ProgressAttempt(
+    Guid Id, string ChapterId, int Score, int QuestionCount, DateTimeOffset CompletedAt);
+
+/// <summary><c>Rating</c>: 1 (👍) ya da -1 (👎).</summary>
+public sealed record FeedbackRequest(int Rating, string? Reason = null, string? Comment = null);
+
+public sealed record StatsResponse(IndexStats Index, EvalRunStats? LatestEvalRun);
+
+/// <summary>Etkin indeks sürümünün sayıları; etkin sürüm yoksa sıfır.</summary>
+public sealed record IndexStats(int? IndexVersion, string? EmbeddingModel, int Documents, int Chunks);
+
+public sealed record EvalRunStats(
+    int IndexVersion,
+    string Condition,
+    string Split,
+    double? RecallAt5,
+    double? Mrr,
+    double? NdcgAt10,
+    double? Groundedness,
+    double? AnswerCorrectness,
+    decimal? CostUsd,
+    long? LatencyMs,
+    DateTimeOffset CreatedAt);

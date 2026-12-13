@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Anthropic.Exceptions;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OrbitNet.Infrastructure.Llm;
@@ -34,7 +35,7 @@ public static class DevEndpoints
                 options.Value.Provider.ToString(),
                 stopwatch.ElapsedMilliseconds));
         }
-        catch (HttpRequestException ex)
+        catch (Exception ex) when (ex is HttpRequestException or AnthropicException)
         {
             return Results.Problem(
                 title: "LLM'e ulaşılamadı.",

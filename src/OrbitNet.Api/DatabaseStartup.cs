@@ -1,12 +1,17 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using OrbitNet.Api.Auth;
 using OrbitNet.Api.Endpoints;
 using OrbitNet.Infrastructure.Data;
+using OrbitNet.Infrastructure.Data.Entities;
+using OrbitNet.Infrastructure.Fakes;
+using OrbitNet.Infrastructure.Rag;
 
 namespace OrbitNet.Api;
 
 internal static partial class DatabaseStartup
 {
-    /// <summary>Migration'ları ve bölüm seed'ini uygular. Yalnızca Development'ta çağrılır.</summary>
+    /// <summary>Migration'ları, bölüm seed'ini ve geliştirme verisini uygular. Yalnızca Development'ta çağrılır.</summary>
     public static async Task MigrateAndSeedDatabaseAsync(this WebApplication app, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString(HealthEndpoints.ConnectionStringName)))
@@ -19,6 +24,32 @@ internal static partial class DatabaseStartup
         var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
         await db.Database.MigrateAsync(ct);
         await ChapterSeeder.SeedAsync(db, ct);
+        await SeedTestUserAsync(db, ct);
+
+        var rag = app.Services.GetRequiredService<IOptions<RagOptions>>().Value.Steps;
+        if (IsFake(rag.Retriever) || IsFake(rag.QuizGenerator))
+        {
+            await FakeIndexSeeder.SeedAsync(db, ct);
+        }
+    }
+
+    private static bool IsFake(string? step) => string.Equals(step, "Fake", StringComparison.OrdinalIgnoreCase);
+
+    private static async Task SeedTestUserAsync(OrbitNetDbContext db, CancellationToken ct)
+    {
+        if (await db.Users.AnyAsync(u => u.Id == DevAuthenticationHandler.UserId, ct))
+        {
+            return;
+        }
+
+        db.Users.Add(new User
+        {
+            Id = DevAuthenticationHandler.UserId,
+            GithubId = DevAuthenticationHandler.GithubId,
+            GithubLogin = DevAuthenticationHandler.Login,
+            CreatedAt = DateTimeOffset.UtcNow,
+        });
+        await db.SaveChangesAsync(ct);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Postgres bağlantı dizesi yok; migration ve seed atlandı.")]
