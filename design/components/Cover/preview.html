@@ -1,0 +1,84 @@
+<!-- @dsCard height=288 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&amp;family=Inter:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+.kapak{position:relative;width:960px;height:288px;background:var(--uzay-900);overflow:hidden}
+.kapak svg{position:absolute;inset:0}
+.turuncu{fill:var(--sinyal-turuncu)} .yesil{fill:var(--yaprak-yesil)} .kum{fill:var(--kum-sarisi)}
+.mavi{fill:var(--okyanus-mavi)} .tint{fill:var(--krem-100)} .pik{fill:var(--krem-100)}
+.ad{position:absolute;left:48px;bottom:84px;margin:0;font-family:var(--font-pixel);font-weight:600;
+  font-size:76px;line-height:0.95;color:var(--krem-100)}
+.slogan{position:absolute;left:48px;bottom:52px;margin:0;font-family:var(--font-sans);font-size:14px;
+  color:var(--krem-400)}
+</style>
+<div class="kapak">
+<!-- Bloklar: sinyal-turuncu 144x288 dikey dilim (space-18 katlari), yaprak-yesil 176x112 rx radius-20,
+     kum-sarisi 112x96 rx radius-14, okyanus-mavi 192x128 sag kenardan tasar, krem-100 96x96 rx radius-20 (zemine yakin bir ton kaybolurdu).
+     Dizilim: bir tam boy dilim + uydulari; dilim ustten ve alttan tasar, mavi sag kenardan cikar.
+     Desen: 8px izgarada kesilmis gezegen kivrimi — sistem gezegenlerini birebir bu izgarada ciziyor
+     (pixel-gezegen.svg, S=8), o yuzden yay piksel olarak kesildi, cizgi olarak degil.
+     Olcekler: x adimlari space-8/16/32, bloklar space-18 katlari, kose radius-14 ve radius-20, desen pitch space-8. -->
+<svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+<rect class="turuncu" x="496" y="-16" width="144" height="320"/>
+<rect class="yesil" x="656" y="32" width="176" height="112" rx="20"/>
+<rect class="kum" x="656" y="176" width="112" height="96" rx="14"/>
+<rect class="mavi" x="784" y="160" width="192" height="128" rx="20"/>
+<rect class="tint" x="848" y="32" width="96" height="96" rx="20"/>
+<rect class="pik" x="896" y="72" width="8" height="8"/>
+<rect class="pik" x="912" y="72" width="8" height="8"/>
+<rect class="pik" x="928" y="72" width="8" height="8"/>
+<rect class="pik" x="944" y="72" width="8" height="8"/>
+<rect class="pik" x="872" y="80" width="8" height="8"/>
+<rect class="pik" x="888" y="80" width="8" height="8"/>
+<rect class="pik" x="904" y="80" width="8" height="8"/>
+<rect class="pik" x="920" y="80" width="8" height="8"/>
+<rect class="pik" x="936" y="80" width="8" height="8"/>
+<rect class="pik" x="952" y="80" width="8" height="8"/>
+<rect class="pik" x="864" y="88" width="8" height="8"/>
+<rect class="pik" x="880" y="88" width="8" height="8"/>
+<rect class="pik" x="896" y="88" width="8" height="8"/>
+<rect class="pik" x="912" y="88" width="8" height="8"/>
+<rect class="pik" x="848" y="96" width="8" height="8"/>
+<rect class="pik" x="864" y="96" width="8" height="8"/>
+<rect class="pik" x="880" y="96" width="8" height="8"/>
+<rect class="pik" x="840" y="104" width="8" height="8"/>
+<rect class="pik" x="856" y="104" width="8" height="8"/>
+<rect class="pik" x="816" y="112" width="8" height="8"/>
+<rect class="pik" x="832" y="112" width="8" height="8"/>
+<rect class="pik" x="848" y="112" width="8" height="8"/>
+<rect class="pik" x="816" y="120" width="8" height="8"/>
+<rect class="pik" x="832" y="120" width="8" height="8"/>
+<rect class="pik" x="808" y="128" width="8" height="8"/>
+<rect class="pik" x="824" y="128" width="8" height="8"/>
+<rect class="pik" x="800" y="136" width="8" height="8"/>
+<rect class="pik" x="816" y="136" width="8" height="8"/>
+<rect class="pik" x="792" y="144" width="8" height="8"/>
+<rect class="pik" x="808" y="144" width="8" height="8"/>
+<rect class="pik" x="784" y="152" width="8" height="8"/>
+<rect class="pik" x="800" y="152" width="8" height="8"/>
+<rect class="pik" x="784" y="160" width="8" height="8"/>
+<rect class="pik" x="768" y="168" width="8" height="8"/>
+<rect class="pik" x="784" y="168" width="8" height="8"/>
+<rect class="pik" x="768" y="176" width="8" height="8"/>
+<rect class="pik" x="760" y="184" width="8" height="8"/>
+<rect class="pik" x="752" y="192" width="8" height="8"/>
+<rect class="pik" x="768" y="192" width="8" height="8"/>
+<rect class="pik" x="760" y="200" width="8" height="8"/>
+<rect class="pik" x="752" y="208" width="8" height="8"/>
+<rect class="pik" x="744" y="216" width="8" height="8"/>
+<rect class="pik" x="736" y="224" width="8" height="8"/>
+<rect class="pik" x="752" y="224" width="8" height="8"/>
+<rect class="pik" x="744" y="232" width="8" height="8"/>
+<rect class="pik" x="736" y="240" width="8" height="8"/>
+<rect class="pik" x="736" y="248" width="8" height="8"/>
+<rect class="pik" x="728" y="256" width="8" height="8"/>
+<rect class="pik" x="744" y="256" width="8" height="8"/>
+<rect class="pik" x="736" y="264" width="8" height="8"/>
+<rect class="pik" x="728" y="272" width="8" height="8"/>
+<rect class="pik" x="744" y="272" width="8" height="8"/>
+<rect class="pik" x="736" y="280" width="8" height="8"/>
+</svg>
+<p class="ad">OrbitNet</p>
+<p class="slogan">Kaynağı olmayan cümle yazılmaz.</p>
+</div>

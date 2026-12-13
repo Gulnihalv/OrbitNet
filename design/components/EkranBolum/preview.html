@@ -1,0 +1,63 @@
+<!-- @dsCard group="Ekranlar" height=1320 width=1280 page="Bölüm sayfası" -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.govde{position:relative;max-width:1360px;margin:0 auto;padding:var(--space-28) var(--space-32);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-28)}
+.baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:40px;line-height:1.1}
+.etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--yaprak-yesil)}
+.ustsatir{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+
+.bolumust{display:flex;gap:var(--space-28);align-items:center;flex-wrap:wrap}
+.bolumust__metin{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:var(--space-10)}
+.gorevler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-12)}
+.adimpanel{background:var(--uzay-700);border:1px solid var(--cizgi-500);border-radius:var(--radius-16);
+  padding:var(--space-24);display:flex;flex-direction:column;gap:var(--space-18)}
+.okuma{display:flex;flex-direction:column;gap:var(--space-10);max-width:680px}
+.okuma p{margin:0;font-size:15px;line-height:1.65;color:var(--krem-300)}
+.quizkart{display:flex;flex-wrap:wrap;gap:var(--space-20);align-items:center;background:var(--uzay-700);
+  border:1px solid var(--cizgi-500);border-radius:var(--radius-16);padding:var(--space-20) var(--space-24)}
+</style>
+<div id="kok"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+
+kok.render(h(React.Fragment,null,
+ h(O.TopBar,{active:'bolumler',chaptersDone:1,chaptersTotal:3,remaining:27,signedIn:true,initial:'G'}),
+ h('div',{className:'govde'},
+  h(O.StarField,null),
+  h('div',{className:'bolumust'},
+   h(O.Planet,{palette:'desert',seed:29,state:'devam',size:148}),
+   h('div',{className:'bolumust__metin'},
+    h('span',{className:'etiket'},'BÖLÜM 2 · 2/3 GÖREV'),
+    h('h1',{className:'baslik'},'[BÖLÜM ADI]'),
+    h('p',{style:{margin:0,fontFamily:'var(--font-serif)',fontSize:'16px',lineHeight:1.5,color:'var(--krem-300)'}},
+     '[GİRİŞ METNİ]'))),
+  h('div',{className:'gorevler'},
+   h(O.TaskCard,{number:1,goal:'[GÖREV HEDEFİ]',state:'tamamlandi'}),
+   h(O.TaskCard,{number:2,goal:'[GÖREV HEDEFİ]',state:'devam',selected:true}),
+   h(O.TaskCard,{number:3,goal:'[GÖREV HEDEFİ]',state:'baslamadi'})),
+  h('div',{className:'adimpanel'},
+   h(O.TaskSteps,{active:'uygula',steps:[{id:'oku',label:'Oku',done:true},{id:'sor',label:'Sor'},{id:'uygula',label:'Uygula'}]}),
+   h(O.Exercise,{title:'[ALIŞTIRMA KODU]',state:'bos',
+    before:'var bloglar = context.Bloglar\n    .',after:'()\n    .ToList();',solution:'AsNoTracking',
+    hint1:'[İPUCU 1]',hint2:'[İPUCU 2]'})),
+  h('div',{className:'adimpanel'},
+   h(O.TaskSteps,{active:'oku',steps:[{id:'oku',label:'Oku',done:true},{id:'sor',label:'Sor'},{id:'uygula',label:'Uygula'}]}),
+   h('div',{className:'okuma'},
+    h('p',null,'[ÖZET]'),
+    h(O.Button,{variant:'ikincil',href:'#'},'Resmi dokümanda oku')),
+   h(O.StarterQuestions,{title:'BUNLARI SORABİLİRSİN',questions:['[BAŞLANGIÇ SORUSU]','[BAŞLANGIÇ SORUSU]','[BAŞLANGIÇ SORUSU]']}),
+   h(O.Composer,{placeholder:'Kendi sorunu yaz…',note:'Soru sormak isteğe bağlı; görevi tamamlayan adım alıştırmadır.'})),
+  h('div',{className:'quizkart'},
+   h('div',{style:{flex:'1 1 360px',display:'flex',flexDirection:'column',gap:'var(--space-8)'}},
+    h('span',{className:'etiket'},'BÖLÜM QUİZİ · 5 SORU'),
+    h('p',{style:{margin:0,fontSize:'15px',lineHeight:1.55,color:'var(--krem-300)'}},
+     'Quiz baştan açık. Görevleri bitirmeden de girebilirsin; geçmek için en az 3/5 gerekiyor.')),
+   h(O.Button,{href:'#'},'Quize başla')))
+ ));
+})();
+</script>

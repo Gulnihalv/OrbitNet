@@ -1,0 +1,64 @@
+<!-- @dsCard group="Ekranlar" height=1160 width=1280 page="Sohbet" -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.govde{position:relative;max-width:1360px;margin:0 auto;padding:var(--space-28) var(--space-32);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-28)}
+.baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:40px;line-height:1.1}
+.etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--yaprak-yesil)}
+.ustsatir{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+
+.sohbet{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:var(--space-28);align-items:start}
+.akis{display:flex;flex-direction:column;gap:var(--space-22);min-width:0}
+.ray{display:flex;flex-direction:column;gap:var(--space-12)}
+.ray__baslik{margin:0;font-family:var(--font-pixel);font-weight:400;font-size:13px;letter-spacing:1px;color:var(--krem-400)}
+.gorevpanel{background:var(--uzay-700);border:1px solid var(--cizgi-500);border-radius:var(--radius-14);
+  padding:var(--space-16);display:flex;flex-direction:column;gap:var(--space-12)}
+.gorevpanel__satir{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);font-size:13px}
+.gorevpanel__durum{font-family:var(--font-pixel);font-size:13px;letter-spacing:1px;color:var(--krem-500)}
+.gorevpanel__durum--devam{color:var(--sinyal-turuncu)}
+.gorevpanel__durum--bitti{color:var(--yaprak-yesil)}
+</style>
+<div id="kok"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+
+var gsatir=function(no,durum,etiket){return h('div',{className:'gorevpanel__satir',key:no},
+ h('span',null,'Görev '+no+' · [GÖREV HEDEFİ]'),
+ h('span',{className:'gorevpanel__durum gorevpanel__durum--'+durum},etiket));};
+kok.render(h(React.Fragment,null,
+ h(O.TopBar,{active:'sohbet',chaptersDone:1,chaptersTotal:3,remaining:27,signedIn:true,initial:'G'}),
+ h('div',{className:'govde'},
+  h(O.StarField,null),
+  h('div',{className:'sohbet'},
+   h(O.ChatList,{items:[
+    {title:'DbContext ne kadar yaşıyor?',time:'bugün',active:true},
+    {title:'AsNoTracking ne işe yarar?',time:'dün'},
+    {title:'Include ile ne zaman yüklemeli?',time:'3 gün önce'}],
+    action:{label:'Yeni sohbet'}}),
+   h('main',{className:'akis'},
+    h('div',{className:'gorevpanel'},
+     h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'8px'}},
+      h('span',{className:'etiket'},'AKTİF BÖLÜM 2 · 2/3 GÖREV'),
+      h(O.Button,{variant:'sessiz',href:'#'},'Bölüme dön')),
+     gsatir(1,'bitti','TAMAM'),gsatir(2,'devam','DEVAM'),gsatir(3,'baslamadi','BAŞLAMADI')),
+    h(O.UserBubble,null,'AddDbContext ile kaydettiğim DbContext ne kadar yaşıyor? Arka plan işinde de aynısını kullanabilir miyim?'),
+    h(O.LinqMessage,{voice:'Linq: Yerlilerin kayıtlarında buldum, işte özeti.',streaming:true,
+      actions:[{label:'Bu konuda quiz yap'},{label:'Faydalı'},{label:'Faydalı değil'}]},
+     h('p',null,h('code',{className:'ob-kod'},'AddDbContext'),' ile kaydedilen bağlam varsayılan olarak ',h('strong',null,'scoped'),' yaşar: her HTTP isteği için yeni bir örnek oluşur ve istek bitince atılır. ',h(O.CiteChip,{n:1,href:'#k1'})),
+     h('p',null,'Arka plan işi bir istek kapsamında çalışmaz; bağlamı doğrudan enjekte etmek yerine fabrika kullan: ',h(O.CiteChip,{n:2,href:'#k2'})),
+     h('pre',{className:'ob-pre'},'services.AddDbContextFactory<BloggingContext>(...);\n\nusing var context = _factory.CreateDbContext();'),
+     h('p',null,'Bir DbContext örneği aynı anda birden fazla iş parçacığından kullanılmamalı. ',h(O.CiteChip,{n:3,href:'#k3'}))),
+    h(O.Composer,{placeholder:'EF Core 10 hakkında bir şey sor…',
+     note:'Cevaplar yalnızca resmi EF Core 10 dokümanına dayanır; her iddianın kaynağı yanında.'})),
+   h('aside',{className:'ray','aria-label':'Kaynaklar'},
+    h('h2',{className:'ray__baslik'},'KAYNAKLAR'),
+    h(O.SourceCard,{n:1,id:'k1',title:'[KAYNAK BAŞLIĞI]',path:'DbContext Lifetime › The DbContext lifetime',quote:'[KAYNAK ALINTISI]'}),
+    h(O.SourceCard,{n:2,id:'k2',title:'[KAYNAK BAŞLIĞI]',path:'DbContext Lifetime › Using a DbContext factory'}),
+    h(O.SourceCard,{n:3,id:'k3',title:'[KAYNAK BAŞLIĞI]',path:'DbContext Lifetime › Avoiding threading issues'}))))
+ ));
+})();
+</script>

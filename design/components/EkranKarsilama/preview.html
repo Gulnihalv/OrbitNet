@@ -1,0 +1,71 @@
+<!-- @dsCard group="Ekranlar" height=1120 width=1280 page="Karşılama" -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.govde{position:relative;max-width:1360px;margin:0 auto;padding:var(--space-28) var(--space-32);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-28)}
+.baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:40px;line-height:1.1}
+.etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--yaprak-yesil)}
+.ustsatir{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+
+.kahraman{position:relative;height:500px;overflow:hidden;background:var(--uzay-900)}
+.kahraman__metin{position:absolute;left:var(--space-32);top:var(--space-36);max-width:440px;
+  display:flex;flex-direction:column;gap:var(--space-14)}
+.kahraman__etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--kum-sarisi)}
+.kahraman__baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:46px;line-height:0.95}
+.kahraman__alt{margin:0;font-family:var(--font-serif);font-size:16px;line-height:1.5;color:var(--krem-300)}
+.kahraman__eylem{display:flex;gap:var(--space-10);flex-wrap:wrap}
+.sozler{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-12)}
+.soz{background:var(--uzay-700);border:1px solid var(--cizgi-500);border-radius:var(--radius-14);
+  padding:var(--space-20);display:flex;flex-direction:column;gap:var(--space-8)}
+.soz__no{font-family:var(--font-mono);font-size:12px;color:var(--yaprak-yesil)}
+.soz__ad{font-size:18px;font-weight:600}
+.soz__not{font-size:14px;line-height:1.55;color:var(--krem-400)}
+.sistem{display:flex;gap:var(--space-28);align-items:center;flex-wrap:wrap;background:var(--uzay-800);
+  border:1px solid var(--cizgi-500);border-radius:var(--radius-20);padding:var(--space-24)}
+.sistem__gezegenler{display:flex;gap:var(--space-24);align-items:center}
+.sistem__tek{display:flex;flex-direction:column;align-items:center;gap:var(--space-8);text-align:center}
+.sistem__ad{font-size:14px;font-weight:600}
+.sistem__durum{font-family:var(--font-pixel);font-size:13px;letter-spacing:1px;color:var(--krem-500)}
+</style>
+<div id="kok"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+
+var soz=function(no,ad,not){return h('div',{className:'soz',key:no},
+ h('span',{className:'soz__no'},no),h('span',{className:'soz__ad'},ad),h('span',{className:'soz__not'},not));};
+var gez=function(no,ad,durum,palet,tohum,etiket){return h('div',{className:'sistem__tek',key:no},
+ h(O.Planet,{palette:palet,seed:tohum,state:durum,size:88}),
+ h('span',{className:'sistem__ad'},'Bölüm '+no),
+ h('span',{className:'sistem__durum'},etiket));};
+kok.render(h(React.Fragment,null,
+ h(O.TopBar,{chaptersDone:0,chaptersTotal:3,remaining:3}),
+ h('section',{className:'kahraman'},
+  h(O.Horizon,null),
+  h('div',{className:'kahraman__metin'},
+   h('span',{className:'kahraman__etiket'},'EF CORE 10 · TÜRKÇE'),
+   h('h1',{className:'kahraman__baslik'},'Sorunu Türkçe sor, cevabı kaynağıyla al'),
+   h('p',{className:'kahraman__alt'},'Netera üç gezegenlik bir sistem. Her gezegen bir bölüm; her bölüm üç görev ve bir quiz.'),
+   h('div',{className:'kahraman__eylem'},
+    h(O.Button,{href:'#'},'İlk soruyu sor'),
+    h(O.Button,{variant:'ikincil',href:'#'},'Nasıl çalışır')))),
+ h('div',{className:'govde'},
+  h('div',{className:'sozler'},
+   soz('01','Kaynaklı cevap','Cevabın içindeki yeşil numaralar seni dokümandaki tam paragrafa götürür.'),
+   soz('02','Bulamazsa söyler','Kayıt yoksa Linq uydurmaz; sinyalin zayıf olduğunu yazar.'),
+   soz('03','Öğrendiğini ölçer','Her bölümde üç görev ve beş soruluk bir quiz var.')),
+  h('div',{className:'sistem'},
+   h('div',{style:{flex:'1 1 220px',display:'flex',flexDirection:'column',gap:'var(--space-8)'}},
+    h('span',{className:'etiket'},'NETERA SİSTEMİ'),
+    h('p',{style:{margin:0,fontFamily:'var(--font-serif)',fontSize:'16px',lineHeight:1.5,color:'var(--krem-300)'}},
+     'Üç bölüm, üç gezegen. Girişsiz birincisini çalışabilirsin.')),
+   h('div',{className:'sistem__gezegenler'},
+    gez(1,'[BÖLÜM ADI]','acik','verdant',11,'AÇIK'),
+    gez(2,'[BÖLÜM ADI]','kilit','desert',29,'KİLİTLİ'),
+    gez(3,'[BÖLÜM ADI]','kilit','ice',41,'KİLİTLİ'))))
+ ));
+})();
+</script>

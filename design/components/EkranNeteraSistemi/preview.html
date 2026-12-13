@@ -1,0 +1,53 @@
+<!-- @dsCard group="Ekranlar" height=1120 width=1280 page="Netera sistemi" -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Pixelify+Sans:wght@400;600&amp;family=Source+Serif+4:ital,wght@0,400;1,400&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0}
+body{background:var(--uzay-900);color:var(--krem-100);font-family:var(--font-sans)}
+.govde{position:relative;max-width:1360px;margin:0 auto;padding:var(--space-28) var(--space-32);
+  box-sizing:border-box;display:flex;flex-direction:column;gap:var(--space-28)}
+.baslik{margin:0;font-family:var(--font-pixel);font-weight:600;font-size:40px;line-height:1.1}
+.etiket{font-family:var(--font-pixel);font-size:14px;letter-spacing:1px;color:var(--yaprak-yesil)}
+.ustsatir{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-16)}
+
+.yorunge{position:relative;height:380px;border-radius:var(--radius-20);overflow:hidden;
+  background:var(--uzay-800);border:1px solid var(--cizgi-500)}
+.yorunge svg.rota{position:absolute;inset:0;width:100%;height:100%}
+.durak{position:absolute;display:flex;flex-direction:column;align-items:center;gap:var(--space-8);transform:translate(-50%,-50%)}
+.durak__etiket{background:var(--uzay-900);border-radius:var(--radius-8);padding:var(--space-6) var(--space-10);
+  font-size:13px;font-weight:600;white-space:nowrap}
+.durak__durum{font-family:var(--font-pixel);font-size:13px;letter-spacing:1px;color:var(--krem-400)}
+.durak--devam .durak__durum{color:var(--sinyal-turuncu)}
+.durak--bitti .durak__durum{color:var(--yaprak-yesil)}
+.durak--kilit .durak__durum{color:var(--krem-500)}
+</style>
+<div id="kok"></div>
+<script>
+(function(){var h=React.createElement;var O=window.OrbitNet;
+var kok=ReactDOM.createRoot(document.getElementById('kok'));
+
+var durak=function(x,y,no,durum,palet,tohum,etiket){return h('div',{key:no,className:'durak durak--'+durum,style:{left:x,top:y}},
+ h(O.Planet,{palette:palet,seed:tohum,state:durum,size:durum==='devam'?132:104}),
+ h('span',{className:'durak__etiket'},'Bölüm '+no+' · [BÖLÜM ADI]'),
+ h('span',{className:'durak__durum'},etiket));};
+kok.render(h(React.Fragment,null,
+ h(O.TopBar,{active:'bolumler',chaptersDone:1,chaptersTotal:3,remaining:27,signedIn:true,initial:'G'}),
+ h('div',{className:'govde'},
+  h(O.StarField,null),
+  h('div',{className:'ustsatir'},
+   h('div',{style:{display:'flex',flexDirection:'column',gap:'var(--space-6)'}},
+    h('span',{className:'etiket'},'NETERA SİSTEMİ · 3 BÖLÜM'),
+    h('h1',{className:'baslik'},'Rotandaki gezegenler')),
+   h(O.Button,{variant:'ikincil',href:'#'},'Keşif günlüğü')),
+  h('div',{className:'yorunge'},
+   h('svg',{className:'rota',viewBox:'0 0 1200 420',preserveAspectRatio:'none','aria-hidden':'true'},
+    h('path',{d:'M160 300 C 420 120, 700 340, 1040 150',fill:'none',stroke:'var(--kum-sarisi)',
+      strokeWidth:2,strokeDasharray:'2 10',strokeLinecap:'round',opacity:0.8})),
+   durak('14%','66%',1,'bitti','verdant',11,'TAMAMLANDI'),
+   durak('50%','56%',2,'devam','desert',29,'DEVAM EDİYOR'),
+   durak('86%','34%',3,'kilit','ice',41,'KİLİTLİ')),
+  h(O.ChapterCard,{number:2,name:'[BÖLÜM ADI]',state:'devam',palette:'desert',seed:29,planetSize:140,
+   intro:'[GİRİŞ METNİ]',progress:'2/3 görev · quiz bekliyor',action:{label:'Devam et',href:'#'}}))
+ ));
+})();
+</script>
