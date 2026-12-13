@@ -16,12 +16,14 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<MessageCitation> MessageCitations => Set<MessageCitation>();
     public DbSet<Chapter> Chapters => Set<Chapter>();
-    public DbSet<ChapterSection> ChapterSections => Set<ChapterSection>();
+    public DbSet<ChapterTask> ChapterTasks => Set<ChapterTask>();
     public DbSet<UserChapterProgress> UserChapterProgress => Set<UserChapterProgress>();
+    public DbSet<UserTaskProgress> UserTaskProgress => Set<UserTaskProgress>();
     public DbSet<XpEvent> XpEvents => Set<XpEvent>();
     public DbSet<Quiz> Quizzes => Set<Quiz>();
     public DbSet<QuizQuestion> QuizQuestions => Set<QuizQuestion>();
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+    public DbSet<QuizAnswer> QuizAnswers => Set<QuizAnswer>();
     public DbSet<Feedback> Feedback => Set<Feedback>();
     public DbSet<EvalRun> EvalRuns => Set<EvalRun>();
     public DbSet<RateLimitEvent> RateLimitEvents => Set<RateLimitEvent>();
@@ -123,12 +125,24 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
             e.HasIndex(x => x.Slug).IsUnique();
         });
 
-        modelBuilder.Entity<ChapterSection>(e =>
+        modelBuilder.Entity<ChapterTask>(e =>
         {
-            e.ToTable("chapter_sections");
-            e.HasKey(x => new { x.ChapterId, x.Url, x.SectionAnchor });
-            e.HasOne<Chapter>().WithMany(x => x.Sections).HasForeignKey(x => x.ChapterId);
+            e.ToTable("chapter_tasks");
+            e.HasKey(x => new { x.ChapterId, x.Key });
+            e.Property(x => x.StarterQuestions).HasColumnType("jsonb");
+            e.Property(x => x.Exercise).HasColumnType("jsonb");
+            e.HasOne<Chapter>().WithMany(x => x.Tasks).HasForeignKey(x => x.ChapterId);
             e.HasIndex(x => x.ChapterId);
+        });
+
+        modelBuilder.Entity<UserTaskProgress>(e =>
+        {
+            e.ToTable("user_task_progress");
+            e.HasKey(x => new { x.UserId, x.ChapterId, x.TaskKey });
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
+            // İlerlemesi olan bir görev veritabanından da silinemez.
+            e.HasOne<ChapterTask>().WithMany().HasForeignKey(x => new { x.ChapterId, x.TaskKey })
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<UserChapterProgress>(e =>
@@ -166,10 +180,17 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
         modelBuilder.Entity<QuizAttempt>(e =>
         {
             e.ToTable("quiz_attempts");
-            e.Property(x => x.Answers).HasColumnType("jsonb");
             e.HasOne<Quiz>().WithMany().HasForeignKey(x => x.QuizId);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
-            CreatedNow(e.Property(x => x.CompletedAt));
+        });
+
+        modelBuilder.Entity<QuizAnswer>(e =>
+        {
+            e.ToTable("quiz_answers");
+            e.HasKey(x => new { x.AttemptId, x.QuestionId });
+            e.HasOne<QuizAttempt>().WithMany().HasForeignKey(x => x.AttemptId);
+            e.HasOne<QuizQuestion>().WithMany().HasForeignKey(x => x.QuestionId);
+            CreatedNow(e.Property(x => x.AnsweredAt));
         });
     }
 

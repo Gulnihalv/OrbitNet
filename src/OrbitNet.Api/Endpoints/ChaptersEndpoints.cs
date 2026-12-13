@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using OrbitNet.Api.Auth;
 using OrbitNet.Api.Contracts;
 using OrbitNet.Infrastructure.Data;
+using OrbitNet.Infrastructure.Data.Entities;
 
 namespace OrbitNet.Api.Endpoints;
 
@@ -22,10 +23,22 @@ public static class ChaptersEndpoints
     private static async Task<IResult> ListAsync(ClaimsPrincipal user, OrbitNetDbContext db, CancellationToken ct)
     {
         var progress = await LoadProgressAsync(db, user.GetUserId(), ct);
-        var chapters = await db.Chapters.AsNoTracking().OrderBy(c => c.Ordinal).ToListAsync(ct);
+        var chapters = await db.Chapters.AsNoTracking().Include(c => c.Tasks).OrderBy(c => c.Ordinal).ToListAsync(ct);
+        var userId = user.GetUserId();
+        var completed = await db.UserTaskProgress
+            .Where(p => p.UserId == userId && p.Status == ProgressStatus.Completed)
+            .GroupBy(p => p.ChapterId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count(), ct);
 
         return TypedResults.Ok(chapters
-            .Select(c => new ChapterSummary(c.Ordinal, c.Slug, c.Title, c.UnlockRule, progress.GetValueOrDefault(c.Id)))
+            .Select(c => new ChapterSummary(
+                c.Ordinal,
+                c.Slug,
+                c.Title,
+                c.UnlockRule,
+                c.Tasks.Count,
+                completed.GetValueOrDefault(c.Id),
+                progress.GetValueOrDefault(c.Id)))
             .ToList());
     }
 
@@ -33,14 +46,21 @@ public static class ChaptersEndpoints
         string slug, ClaimsPrincipal user, OrbitNetDbContext db, CancellationToken ct)
     {
         var chapter = await db.Chapters.AsNoTracking()
-            .Include(c => c.Sections)
+            .Include(c => c.Tasks)
             .SingleOrDefaultAsync(c => c.Slug == slug, ct);
         if (chapter is null)
         {
             return TypedResults.Problem(title: "Bölüm bulunamadı.", statusCode: StatusCodes.Status404NotFound);
         }
 
-        var progress = await LoadProgressAsync(db, user.GetUserId(), ct);
+        var userId = user.GetUserId();
+        var progress = await LoadProgressAsync(db, userId, ct);
+        var tasks = await db.UserTaskProgress
+            .Where(p => p.UserId == userId && p.ChapterId == chapter.Id)
+            .ToDictionaryAsync(
+                p => p.TaskKey,
+                p => new TaskProgressResponse(p.Status, p.HintsUsed, p.SolutionRevealed),
+                ct);
 
         return TypedResults.Ok(new ChapterDetail(
             chapter.Ordinal,
@@ -49,11 +69,22 @@ public static class ChaptersEndpoints
             chapter.IntroText,
             chapter.OutroText,
             chapter.UnlockRule,
-            [.. chapter.Sections
-                .OrderBy(s => s.Url, StringComparer.Ordinal)
-                .ThenBy(s => s.SectionAnchor, StringComparer.Ordinal)
-                .Select(s => new ChapterSectionResponse(s.Url, s.SectionAnchor))],
+            [.. chapter.Tasks.OrderBy(t => t.Ordinal).Select(t => ToResponse(t, tasks.GetValueOrDefault(t.Key)))],
             progress.GetValueOrDefault(chapter.Id)));
+    }
+
+    private static ChapterTaskResponse ToResponse(ChapterTask task, TaskProgressResponse? progress)
+    {
+        var exercise = TaskExercise.FromJson(task.Exercise);
+        return new ChapterTaskResponse(
+            task.Key,
+            task.Goal,
+            task.Summary,
+            task.Url,
+            task.SectionAnchor,
+            [.. task.StarterQuestions.EnumerateArray().Select(q => q.GetString()!)],
+            new ExerciseResponse(exercise.Prompt, exercise.Code, exercise.Hints.Count),
+            progress);
     }
 
     /// <summary>Bölüm kimliği → ilerleme. Giriş yapılmamışsa boş.</summary>
@@ -65,6 +96,6 @@ public static class ChaptersEndpoints
                 .Where(p => p.UserId == userId)
                 .ToDictionaryAsync(
                     p => p.ChapterId,
-                    p => new ChapterProgressResponse(p.Status, p.BestScore, p.CommunicationLevel, p.CompletedAt),
+                    p => new ChapterProgressResponse(p.Status, p.BestScore, p.QuizPassed, p.CompletedAt),
                     ct);
 }

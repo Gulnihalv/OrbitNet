@@ -9,5 +9,5 @@ public sealed class Chapter
     public required string IntroText { get; set; }
     public required string OutroText { get; set; }
     public string? UnlockRule { get; set; }
-    public List<ChapterSection> Sections { get; } = [];
+    public List<ChapterTask> Tasks { get; } = [];
 }

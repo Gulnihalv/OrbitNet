@@ -1,6 +1,9 @@
 namespace OrbitNet.Api.Contracts;
 
-public sealed record MeResponse(Guid Id, string Login, string? AvatarUrl);
+public sealed record MeResponse(Guid Id, string Login, string? AvatarUrl, CommunicationLevel CommunicationLevel);
+
+/// <summary>Genel iletişim seviyesi: tamamlanan bölüm sayısı / toplam bölüm sayısı.</summary>
+public sealed record CommunicationLevel(int Current, int Max);
 
 public sealed record ProgressResponse(
     int TotalPoints,

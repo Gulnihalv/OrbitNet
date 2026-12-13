@@ -2,9 +2,11 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using OrbitNet.Api.Auth;
 using OrbitNet.Api.Contracts;
 using OrbitNet.Api.Data;
+using OrbitNet.Api.Learning;
 using OrbitNet.Core.Quiz;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
@@ -15,9 +17,6 @@ public static class QuizzesEndpoints
 {
     public const int PointsPerCorrectAnswer = 10;
 
-    private const int QuestionCount = 5;
-    private const string CompletedStatus = "completed";
-
     public static IEndpointRouteBuilder MapQuizzesEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/quizzes").WithTags("Quizzes");
@@ -27,9 +26,9 @@ public static class QuizzesEndpoints
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status502BadGateway);
-        group.MapPost("/{id:guid}/attempts", AttemptAsync)
-            .WithName("CreateQuizAttempt")
-            .Produces<QuizAttemptResponse>()
+        group.MapPost("/{id:guid}/answers", AnswerAsync)
+            .WithName("AnswerQuizQuestion")
+            .Produces<QuizAnswerResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
@@ -57,7 +56,7 @@ public static class QuizzesEndpoints
                 title: "Bu bölümün quiz'i için giriş yapmalısın.", statusCode: StatusCodes.Status401Unauthorized);
         }
 
-        var drafts = await generator.GenerateAsync(new QuizRequest(chapter.Slug, QuestionCount), ct);
+        var drafts = await generator.GenerateAsync(new QuizRequest(chapter.Slug, QuizOptions.QuestionCount), ct);
         var versions = await db.FindIndexVersionsAsync([.. drafts.Select(d => d.ChunkId)], ct);
         if (drafts.Count == 0 || drafts.Any(d => !versions.ContainsKey(d.ChunkId)))
         {
@@ -95,11 +94,13 @@ public static class QuizzesEndpoints
             [.. questions.Select((q, i) => new QuizQuestionResponse(q.Id, q.Question, drafts[i].Options))]));
     }
 
-    private static async Task<IResult> AttemptAsync(
+    private static async Task<IResult> AnswerAsync(
         Guid id,
-        QuizAttemptRequest request,
+        QuizAnswerRequest request,
         ClaimsPrincipal user,
         OrbitNetDbContext db,
+        IOptions<QuizOptions> options,
+        IOptions<PointsOptions> pointsOptions,
         CancellationToken ct)
     {
         var userId = user.GetUserId();
@@ -112,88 +113,111 @@ public static class QuizzesEndpoints
             return TypedResults.Problem(title: "Quiz bulunamadı.", statusCode: StatusCodes.Status404NotFound);
         }
 
-        var questions = await db.QuizQuestions.AsNoTracking().Where(q => q.QuizId == id).ToListAsync(ct);
-        var answers = request.Answers ?? [];
-        var selected = answers.DistinctBy(a => a.QuestionId).ToDictionary(a => a.QuestionId, a => a.SelectedIndex);
-        if (answers.Count != questions.Count
-            || questions.Any(q => !selected.TryGetValue(q.Id, out var i) || i < 0 || i >= q.Options.GetArrayLength()))
+        var question = await db.QuizQuestions.AsNoTracking()
+            .SingleOrDefaultAsync(q => q.Id == request.QuestionId && q.QuizId == id, ct);
+        if (question is null)
         {
-            return Invalid("answers", "Her soru için geçerli tek bir cevap gönderilmeli.");
+            return Invalid("questionId", "Bu quiz'de böyle bir soru yok.");
         }
 
-        // Cevapların gönderildiği sırayla döner.
-        var byId = questions.ToDictionary(q => q.Id);
-        var results = answers.Select(a =>
+        if (request.SelectedIndex < 0 || request.SelectedIndex >= question.Options.GetArrayLength())
         {
-            var q = byId[a.QuestionId];
-            return new QuizQuestionResult(
-                q.Id, a.SelectedIndex, q.CorrectIndex, a.SelectedIndex == q.CorrectIndex, q.Explanation, q.SourceQuote);
-        }).ToList();
+            return Invalid("selectedIndex", "Böyle bir seçenek yok.");
+        }
 
-        var score = results.Count(r => r.IsCorrect);
-        // Girişsiz denemede skor döner, puan ve ilerleme yazılmaz.
-        var points = userId is null ? 0 : score * PointsPerCorrectAnswer;
-        var percent = (int)Math.Round(score * 100.0 / questions.Count, MidpointRounding.AwayFromZero);
         var now = DateTimeOffset.UtcNow;
-
-        var attempt = new QuizAttempt
-        {
-            Id = Guid.NewGuid(),
-            QuizId = quiz.Id,
-            UserId = userId,
-            Answers = JsonSerializer.SerializeToElement(answers, JsonSerializerOptions.Web),
-            Score = score,
-            CompletedAt = now,
-        };
-
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-        // Her quiz tek kez çözülür. Satır kilidi, aynı anda gelen iki denemeyi sıraya sokar.
+        // Satır kilidi, aynı quiz'e aynı anda gelen cevapları sıraya sokar.
         await db.Database.ExecuteSqlAsync($"SELECT 1 FROM quizzes WHERE id = {id} FOR UPDATE", ct);
-        if (await db.QuizAttempts.AnyAsync(a => a.QuizId == id, ct))
+
+        // Her quiz tek kez çözülür: deneme ilk cevapta oluşur ve onu başlatana aittir.
+        // Girişsiz denemenin de satırları tutulur; kilit ve skor bunlara dayanır.
+        var attempt = await db.QuizAttempts.SingleOrDefaultAsync(a => a.QuizId == id, ct);
+        if (attempt is null)
         {
-            return TypedResults.Problem(title: "Bu quiz zaten çözüldü.", statusCode: StatusCodes.Status409Conflict);
+            attempt = new QuizAttempt { Id = Guid.NewGuid(), QuizId = id, UserId = userId };
+            db.QuizAttempts.Add(attempt);
+            if (userId is { } starter)
+            {
+                await db.StartChapterAsync(starter, quiz.ChapterId, ct);
+            }
+        }
+        else if (attempt.UserId != userId)
+        {
+            return Conflict("Bu quiz başka bir oturumda başlatıldı.");
         }
 
-        db.QuizAttempts.Add(attempt);
-        if (userId is not { } owner)
+        var answers = await db.QuizAnswers.AsNoTracking().Where(a => a.AttemptId == attempt.Id).ToListAsync(ct);
+        if (answers.Any(a => a.QuestionId == question.Id))
         {
-            await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
-            return TypedResults.Ok(new QuizAttemptResponse(
-                attempt.Id, score, questions.Count, points, percent, results));
+            return Conflict("Bu soru zaten cevaplandı.");
         }
 
-        db.XpEvents.Add(new XpEvent
+        var isCorrect = request.SelectedIndex == question.CorrectIndex;
+        db.QuizAnswers.Add(new QuizAnswer
         {
-            UserId = owner,
-            Type = "quiz_attempt",
-            Points = points,
-            RefId = attempt.Id.ToString(),
-            CreatedAt = now,
+            AttemptId = attempt.Id,
+            QuestionId = question.Id,
+            SelectedIndex = request.SelectedIndex,
+            IsCorrect = isCorrect,
+            AnsweredAt = now,
         });
+
+        QuizAttemptSummary? summary = null;
+        var questionCount = await db.QuizQuestions.CountAsync(q => q.QuizId == id, ct);
+        if (answers.Count + 1 == questionCount)
+        {
+            var score = answers.Count(a => a.IsCorrect) + (isCorrect ? 1 : 0);
+            var passed = score >= options.Value.PassScore;
+            attempt.Score = score;
+            attempt.CompletedAt = now;
+
+            // Girişsiz denemede puan ve ilerleme yazılmaz.
+            var points = 0;
+            if (userId is { } owner)
+            {
+                points = score * PointsPerCorrectAnswer;
+                db.XpEvents.Add(new XpEvent
+                {
+                    UserId = owner,
+                    Type = "quiz_attempt",
+                    Points = points,
+                    RefId = attempt.Id.ToString(),
+                    CreatedAt = now,
+                });
+                await RecordResultAsync(db, owner, quiz.ChapterId, score, passed, ct);
+                if (passed)
+                {
+                    var chapter = await db.Chapters.AsNoTracking().SingleAsync(c => c.Id == quiz.ChapterId, ct);
+                    await db.CompleteChapterIfEarnedAsync(
+                        owner, chapter, pointsOptions.Value.ChapterCompleted, now, ct);
+                }
+            }
+
+            summary = new QuizAttemptSummary(score, questionCount, points, passed);
+        }
+
         await db.SaveChangesAsync(ct);
-
-        // Tek ifade: aynı anda gelen iki deneme birbirinin en iyi skorunu ezmez.
-        var communicationLevel = (await db.Database
-            .SqlQuery<int>($"""
-                INSERT INTO user_chapter_progress AS p
-                    (user_id, chapter_id, status, best_score, communication_level, completed_at)
-                VALUES ({owner}, {quiz.ChapterId}, {CompletedStatus}, {score}, {percent}, {now})
-                ON CONFLICT (user_id, chapter_id) DO UPDATE SET
-                    status = EXCLUDED.status,
-                    best_score = GREATEST(p.best_score, EXCLUDED.best_score),
-                    communication_level = GREATEST(p.communication_level, EXCLUDED.communication_level),
-                    completed_at = COALESCE(p.completed_at, EXCLUDED.completed_at)
-                RETURNING communication_level AS "Value"
-                """)
-            .ToListAsync(ct))[0];
-
         await transaction.CommitAsync(ct);
 
-        return TypedResults.Ok(new QuizAttemptResponse(
-            attempt.Id, score, questions.Count, points, communicationLevel, results));
+        return TypedResults.Ok(new QuizAnswerResponse(
+            isCorrect, question.CorrectIndex, question.Explanation, question.SourceQuote, summary));
     }
+
+    /// <summary>Tek ifade: aynı bölümün iki quiz'i aynı anda bitse de en iyi skor ezilmez.</summary>
+    private static Task<int> RecordResultAsync(
+        OrbitNetDbContext db, Guid userId, int chapterId, int score, bool passed, CancellationToken ct) =>
+        db.Database.ExecuteSqlAsync(
+            $"""
+            UPDATE user_chapter_progress
+            SET best_score = GREATEST(best_score, {score}), quiz_passed = quiz_passed OR {passed}
+            WHERE user_id = {userId} AND chapter_id = {chapterId}
+            """,
+            ct);
+
+    private static ProblemHttpResult Conflict(string title) =>
+        TypedResults.Problem(title: title, statusCode: StatusCodes.Status409Conflict);
 
     private static ValidationProblem Invalid(string field, string message) =>
         TypedResults.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });

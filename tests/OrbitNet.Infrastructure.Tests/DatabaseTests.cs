@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -43,7 +44,7 @@ public sealed class DatabaseTests : IAsyncLifetime
         string[] expected =
         [
             "documents", "chunks", "index_versions", "users", "conversations", "messages", "message_citations",
-            "chapters", "chapter_sections", "user_chapter_progress", "xp_events", "quizzes", "quiz_questions",
+            "chapters", "chapter_tasks", "user_chapter_progress", "user_task_progress", "xp_events", "quizzes", "quiz_questions",
             "quiz_attempts", "feedback", "eval_runs", "rate_limit_events",
         ];
         Assert.Subset(tables.ToHashSet(), expected.ToHashSet());
@@ -55,7 +56,7 @@ public sealed class DatabaseTests : IAsyncLifetime
         Assert.Contains(indexes, i => i.Contains("USING gin (search_vector)", StringComparison.Ordinal));
         Assert.Contains(indexes, i => i.Contains("(index_version, version, product)", StringComparison.Ordinal));
         Assert.Contains(indexes, i => i.Contains("(index_version, content_hash)", StringComparison.Ordinal));
-        Assert.Contains(indexes, i => i.Contains("chapter_sections USING btree (chapter_id)", StringComparison.Ordinal));
+        Assert.Contains(indexes, i => i.Contains("chapter_tasks USING btree (chapter_id)", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -114,10 +115,95 @@ public sealed class DatabaseTests : IAsyncLifetime
         await using var again = CreateContext();
         await ChapterSeeder.SeedAsync(again, CancellationToken.None);
 
-        var chapters = await again.Chapters.Include(c => c.Sections).ToListAsync();
+        var chapters = await again.Chapters.Include(c => c.Tasks).ToListAsync();
         Assert.Equal(3, chapters.Count);
-        Assert.All(chapters, c => Assert.InRange(c.Sections.Count, 2, 3));
+        Assert.All(chapters, c => Assert.Equal(3, c.Tasks.Count));
     }
+
+    [Fact]
+    public async Task ChapterSeeder_UpdatesByKey_AndRemovesDeletedTasks()
+    {
+        await SeedAsync(Content(TaskSeed("bir"), TaskSeed("iki")));
+        await SeedAsync(Content(TaskSeed("iki", goal: "yeni hedef"), TaskSeed("uc")));
+
+        await using var db = CreateContext();
+        var tasks = await db.ChapterTasks.OrderBy(t => t.Ordinal).ToListAsync();
+        Assert.Equal(["iki", "uc"], tasks.Select(t => t.Key));
+        Assert.Equal("yeni hedef", tasks[0].Goal);
+        Assert.Equal(1, await db.Chapters.CountAsync());
+    }
+
+    [Fact]
+    public async Task ChapterSeeder_WhenDeletedTaskHasProgress_FailsWithoutWriting()
+    {
+        await SeedAsync(Content(TaskSeed("bir"), TaskSeed("iki")));
+        await using (var db = CreateContext())
+        {
+            var user = new User { Id = Guid.NewGuid(), GithubId = 7, GithubLogin = "astronot" };
+            db.Users.Add(user);
+            db.UserTaskProgress.Add(new UserTaskProgress
+            {
+                UserId = user.Id,
+                ChapterId = (await db.Chapters.SingleAsync()).Id,
+                TaskKey = "bir",
+                Status = ProgressStatus.InProgress,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => SeedAsync(Content(TaskSeed("iki", goal: "yeni hedef"))));
+
+        Assert.Contains("bir", exception.Message, StringComparison.Ordinal);
+        await using var read = CreateContext();
+        Assert.Equal(2, await read.ChapterTasks.CountAsync());
+        Assert.DoesNotContain(await read.ChapterTasks.ToListAsync(), t => t.Goal == "yeni hedef");
+    }
+
+    [Theory]
+    [InlineData("boşluk yok")]
+    [InlineData("{{_}} ve {{_}}")]
+    public async Task ChapterSeeder_WithoutExactlyOneBlank_Fails(string code)
+    {
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => SeedAsync(Content(TaskSeed("bir", code: code))));
+
+        Assert.Contains("test/bir", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ChapterSeeder_WithDuplicateKey_Fails() =>
+        await Assert.ThrowsAsync<InvalidOperationException>(() => SeedAsync(Content(TaskSeed("bir"), TaskSeed("bir"))));
+
+    private async Task SeedAsync(string json)
+    {
+        await using var db = CreateContext();
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        await ChapterSeeder.SeedAsync(db, stream, CancellationToken.None);
+    }
+
+    private static string Content(params object[] tasks) => JsonSerializer.Serialize(new[]
+    {
+        new { ordinal = 1, slug = "test", title = "Test", introText = "giriş", outroText = "çıkış", tasks },
+    });
+
+    private static object TaskSeed(string key, string goal = "hedef", string code = "{{_}}") => new
+    {
+        key,
+        url = "https://learn.microsoft.com/ef/core/test",
+        sectionAnchor = "a",
+        goal,
+        summary = "özet",
+        starterQuestions = new[] { "soru?" },
+        exercise = new
+        {
+            prompt = "doldur",
+            code,
+            acceptedAnswers = new[] { "x" },
+            hints = new[] { "ipucu" },
+            solution = "çözüm",
+        },
+    };
 
     private static async Task<(long DocumentId, int VersionId)> AddDocumentAndVersionAsync(OrbitNetDbContext db)
     {

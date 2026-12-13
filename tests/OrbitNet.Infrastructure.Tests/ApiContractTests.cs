@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using OrbitNet.Core.Rag;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
@@ -29,7 +30,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 }
 
 /// <summary>API uçları; sahte RAG hattı ve gerçek Postgres ile.</summary>
-public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
+public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassFixture<PostgresFixture>
 {
     private const string FirstChapter = "ef-core-dbcontext";
 
@@ -168,88 +169,156 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
     }
 
     [Fact]
-    public async Task QuizAttempt_ScoresAnswers_AndUpdatesPointsAndProgress()
+    public async Task QuizAnswer_ReturnsResultImmediately_AndLocksQuestion()
     {
         await using var factory = CreateFactory();
         using var client = factory.CreateClient();
-        // Veritabanı testler arasında ortak; ilerleme sıfırdan başlamalı.
-        await using (var cleanup = factory.Services.CreateAsyncScope())
-        {
-            await cleanup.ServiceProvider.GetRequiredService<OrbitNetDbContext>().UserChapterProgress.ExecuteDeleteAsync();
-        }
-
-        var before = await client.GetFromJsonAsync<JsonElement>("/api/me/progress");
-        var startPoints = before.GetProperty("totalPoints").GetInt32();
+        await ResetProgressAsync(factory);
+        var quiz = await CreateQuizAsync(client);
 
         // FakeQuizGenerator'ın doğru seçenekleri: 1, 1, 0, 1, 0.
-        var first = await SolveAsync(client, [1, 1, 0, 0, 1]);
+        var right = await ReadAsync(await AnswerAsync(client, quiz, 0, 1));
+        var wrong = await ReadAsync(await AnswerAsync(client, quiz, 1, 0));
 
-        Assert.Equal(3, first.GetProperty("score").GetInt32());
-        Assert.Equal(30, first.GetProperty("pointsEarned").GetInt32());
-        Assert.Equal(60, first.GetProperty("communicationLevel").GetInt32());
+        Assert.True(right.GetProperty("isCorrect").GetBoolean());
+        Assert.False(wrong.GetProperty("isCorrect").GetBoolean());
+        Assert.Equal(1, wrong.GetProperty("correctIndex").GetInt32());
+        Assert.NotEmpty(wrong.GetProperty("explanation").GetString()!);
+        Assert.NotEmpty(wrong.GetProperty("sourceQuote").GetString()!);
+        Assert.Equal(JsonValueKind.Null, right.GetProperty("attempt").ValueKind);
 
-        // Daha kötü bir deneme puan ekler ama en iyi skoru düşürmez.
-        var second = await SolveAsync(client, [1, 0, 1, 0, 1]);
+        // Cevap kilitlidir; fikir değiştirilemez.
+        Assert.Equal(HttpStatusCode.Conflict, (await AnswerAsync(client, quiz, 1, 1)).StatusCode);
 
-        Assert.Equal(10, second.GetProperty("pointsEarned").GetInt32());
-        Assert.Equal(60, second.GetProperty("communicationLevel").GetInt32());
-
-        var after = await client.GetFromJsonAsync<JsonElement>("/api/me/progress");
-        Assert.Equal(startPoints + 40, after.GetProperty("totalPoints").GetInt32());
-        var progress = after.GetProperty("chapters")[0].GetProperty("progress");
-        Assert.Equal("completed", progress.GetProperty("status").GetString());
-        Assert.Equal(3, progress.GetProperty("bestScore").GetInt32());
-        Assert.Equal(60, progress.GetProperty("communicationLevel").GetInt32());
-
-        await using var scope = factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
-        var attemptId = first.GetProperty("id").GetGuid().ToString();
-        Assert.Equal(30, db.XpEvents.Single(e => e.RefId == attemptId).Points);
+        var progress = await ChapterProgressAsync(client);
+        Assert.Equal("in_progress", progress.GetProperty("status").GetString());
+        Assert.Equal(0, progress.GetProperty("bestScore").GetInt32());
+        Assert.False(progress.GetProperty("quizPassed").GetBoolean());
     }
 
     [Fact]
-    public async Task Quiz_HidesAnswers_AndRejectsIncompleteAttempt()
+    public async Task QuizAnswer_OnLastQuestion_ReturnsSummary_AndRecordsPointsOnce()
     {
         await using var factory = CreateFactory();
         using var client = factory.CreateClient();
+        await ResetProgressAsync(factory);
+        var startPoints = await TotalPointsAsync(client);
 
         var quiz = await CreateQuizAsync(client);
-        Assert.DoesNotContain("correctIndex", quiz.GetRawText(), StringComparison.Ordinal);
+        for (var i = 0; i < 4; i++)
+        {
+            var partial = await ReadAsync(await AnswerAsync(client, quiz, i, FirstOptionScoresThree[i]));
+            Assert.Equal(JsonValueKind.Null, partial.GetProperty("attempt").ValueKind);
+        }
 
-        var response = await client.PostAsJsonAsync(
-            $"/api/quizzes/{quiz.GetProperty("id").GetGuid()}/attempts", new { answers = Array.Empty<object>() });
+        // Deneme bitmeden puan yazılmaz ve geçmişte görünmez.
+        Assert.Equal(startPoints, await TotalPointsAsync(client));
+
+        var last = await ReadAsync(await AnswerAsync(client, quiz, 4, FirstOptionScoresThree[4]));
+        var summary = last.GetProperty("attempt");
+        Assert.Equal(3, summary.GetProperty("score").GetInt32());
+        Assert.Equal(5, summary.GetProperty("questionCount").GetInt32());
+        Assert.Equal(30, summary.GetProperty("pointsEarned").GetInt32());
+        Assert.True(summary.GetProperty("passed").GetBoolean());
+        Assert.Equal(HttpStatusCode.Conflict, (await AnswerAsync(client, quiz, 4, 0)).StatusCode);
+
+        // Daha kötü bir deneme puan ekler; en iyi skoru ve geçildi bilgisini bozmaz.
+        var second = await SolveAsync(client, [1, 0, 1, 0, 1]);
+        Assert.Equal(10, second.GetProperty("pointsEarned").GetInt32());
+        Assert.False(second.GetProperty("passed").GetBoolean());
+
+        Assert.Equal(startPoints + 40, await TotalPointsAsync(client));
+        var progress = await ChapterProgressAsync(client);
+        Assert.Equal("in_progress", progress.GetProperty("status").GetString());
+        Assert.Equal(3, progress.GetProperty("bestScore").GetInt32());
+        Assert.True(progress.GetProperty("quizPassed").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, progress.GetProperty("completedAt").ValueKind);
+    }
+
+    [Fact]
+    public async Task QuizAnswer_UsesPassScoreFromConfiguration()
+    {
+        await using var factory = CreateFactory().WithWebHostBuilder(b => b.UseSetting("Quiz:PassScore", "4"));
+        using var client = factory.CreateClient();
+
+        var summary = await SolveAsync(client, FirstOptionScoresThree);
+
+        Assert.Equal(3, summary.GetProperty("score").GetInt32());
+        Assert.False(summary.GetProperty("passed").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Startup_WithInvalidPassScore_Fails()
+    {
+        await using var factory = CreateFactory().WithWebHostBuilder(b => b.UseSetting("Quiz:PassScore", "6"));
+
+        Assert.Throws<OptionsValidationException>(() => factory.CreateClient());
+    }
+
+    [Theory]
+    [InlineData("""{ "selectedIndex": 0 }""")]
+    [InlineData("""{ "questionId": "QUESTION" }""")]
+    [InlineData("""{ "questionId": "7f0c1b0e-0000-4000-8000-000000000000", "selectedIndex": 0 }""")]
+    [InlineData("""{ "questionId": "QUESTION", "selectedIndex": -1 }""")]
+    [InlineData("""{ "questionId": "QUESTION", "selectedIndex": 99 }""")]
+    public async Task QuizAnswer_WithInvalidRequest_Returns400(string body)
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        var quiz = await CreateQuizAsync(client);
+        Assert.DoesNotContain("correctIndex", quiz.GetRawText(), StringComparison.Ordinal);
+        var questionId = quiz.GetProperty("questions")[0].GetProperty("id").GetString()!;
+
+        var response = await client.PostAsync(
+            $"/api/quizzes/{quiz.GetProperty("id").GetGuid()}/answers",
+            new StringContent(
+                body.Replace("QUESTION", questionId, StringComparison.Ordinal),
+                System.Text.Encoding.UTF8,
+                "application/json"));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
-    public async Task QuizAttempt_IsAllowedOnlyOncePerQuiz_EvenConcurrently()
+    public async Task QuizAnswer_SameQuestionConcurrently_AcceptsOnlyOne()
     {
         await using var factory = CreateFactory();
         using var client = factory.CreateClient();
         var quiz = await CreateQuizAsync(client);
 
-        var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => SubmitAsync(client, quiz, [1, 1, 0, 1, 0])));
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => AnswerAsync(client, quiz, 0, 1)));
 
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
         Assert.Equal(4, responses.Count(r => r.StatusCode == HttpStatusCode.Conflict));
+    }
+
+    [Fact]
+    public async Task QuizAnswer_AllQuestionsConcurrently_CompletesOneAttempt()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        var quiz = await CreateQuizAsync(client);
+
+        var responses = await Task.WhenAll(
+            Enumerable.Range(0, 5).Select(i => AnswerAsync(client, quiz, i, FirstOptionScoresThree[i])));
+        var results = await Task.WhenAll(responses.Select(ReadAsync));
+
+        var summary = Assert.Single(
+            results.Select(r => r.GetProperty("attempt")), a => a.ValueKind != JsonValueKind.Null);
+        Assert.Equal(3, summary.GetProperty("score").GetInt32());
 
         await using var scope = factory.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
         var quizId = quiz.GetProperty("id").GetGuid();
         var attempt = db.QuizAttempts.Single(a => a.QuizId == quizId);
+        Assert.Equal(5, db.QuizAnswers.Count(a => a.AttemptId == attempt.Id));
         Assert.Single(db.XpEvents.Where(e => e.RefId == attempt.Id.ToString()));
     }
 
     [Fact]
-    public async Task QuizAttempt_WithoutLogin_ReturnsScore_ButSavesNoPointsOrProgress()
+    public async Task QuizAnswer_WithoutLogin_ReturnsScore_ButSavesNoPointsOrProgress()
     {
-        // Production'da migration ve seed çalışmadığı için veri önce Development ile hazırlanır.
-        await using (var development = CreateFactory())
-        {
-            using var _ = development.CreateClient();
-        }
-
+        await PrepareDatabaseAsync();
         await using var factory = CreateFactory("Production");
         using var client = factory.CreateClient();
         await using var scope = factory.Services.CreateAsyncScope();
@@ -258,17 +327,88 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
         var progressBefore = db.UserChapterProgress.Count();
 
         var quiz = await CreateQuizAsync(client);
-        var response = await SubmitAsync(client, quiz, [1, 1, 0, 0, 1]);
+        var summary = await CompleteAsync(client, quiz, FirstOptionScoresThree);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var result = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(3, result.GetProperty("score").GetInt32());
-        Assert.Equal(0, result.GetProperty("pointsEarned").GetInt32());
-        Assert.Equal(60, result.GetProperty("communicationLevel").GetInt32());
+        Assert.Equal(3, summary.GetProperty("score").GetInt32());
+        Assert.Equal(0, summary.GetProperty("pointsEarned").GetInt32());
+        Assert.True(summary.GetProperty("passed").GetBoolean());
         Assert.Equal(xpBefore, db.XpEvents.Count());
         Assert.Equal(progressBefore, db.UserChapterProgress.Count());
-        Assert.Equal(
-            HttpStatusCode.Conflict, (await SubmitAsync(client, quiz, [1, 1, 0, 1, 0])).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await AnswerAsync(client, quiz, 0, 0)).StatusCode);
+    }
+
+    [Fact]
+    public async Task QuizAnswer_StartedWithoutLogin_CannotBeContinuedAfterLogin()
+    {
+        await PrepareDatabaseAsync();
+        await using var anonymousFactory = CreateFactory("Production");
+        using var anonymous = anonymousFactory.CreateClient();
+        await using var factory = CreateFactory();
+        using var loggedIn = factory.CreateClient();
+        var quiz = await CreateQuizAsync(anonymous);
+        (await AnswerAsync(anonymous, quiz, 0, 1)).EnsureSuccessStatusCode();
+
+        var response = await AnswerAsync(loggedIn, quiz, 1, 1);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Conversations_AreListedNewestFirst_WithPaging_AndOnlyOwn()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+        var userId = (await client.GetFromJsonAsync<JsonElement>("/api/me")).GetProperty("id").GetGuid();
+        var longQuestion = new string('a', 59) + "😀 devamı";
+        // Diğer testlerin sohbetlerinden yeni olsun diye gelecekte.
+        var start = new DateTimeOffset(2100, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var own = Enumerable.Range(0, 3).Select(_ => Guid.NewGuid()).ToList();
+        var foreign = Guid.NewGuid();
+        var anonymous = Guid.NewGuid();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+            var other = new User { Id = Guid.NewGuid(), GithubId = 43, GithubLogin = "digeri" };
+            db.Users.Add(other);
+            var chapterId = db.Chapters.Single(c => c.Slug == FirstChapter).Id;
+            for (var i = 0; i < own.Count; i++)
+            {
+                db.Conversations.Add(new Conversation
+                {
+                    Id = own[i],
+                    UserId = userId,
+                    ChapterId = i == 0 ? chapterId : null,
+                    CreatedAt = start.AddHours(i),
+                });
+                db.Messages.Add(NewMessage(own[i], "user", i == 0 ? longQuestion : $"soru {i}", start.AddHours(i)));
+            }
+
+            db.Messages.Add(NewMessage(own[0], "assistant", "cevap", start.AddMinutes(1)));
+            db.Messages.Add(NewMessage(own[0], "user", "ikinci soru", start.AddMinutes(2)));
+            db.Conversations.Add(new Conversation { Id = foreign, UserId = other.Id, CreatedAt = start.AddDays(1) });
+            db.Conversations.Add(new Conversation { Id = anonymous, CreatedAt = start.AddDays(2) });
+            await db.SaveChangesAsync();
+        }
+
+        var first = await client.GetFromJsonAsync<JsonElement>("/api/conversations?limit=2");
+        Assert.Equal([own[2], own[1]], first.EnumerateArray().Select(c => c.GetProperty("id").GetGuid()));
+
+        // UTC olmayan imleç de kabul edilir.
+        var cursor = first[1].GetProperty("createdAt").GetDateTimeOffset().ToOffset(TimeSpan.FromHours(3));
+        var second = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/conversations?limit=2&before={Uri.EscapeDataString(cursor.ToString("O"))}");
+        var oldest = second[0];
+        Assert.Equal(own[0], oldest.GetProperty("id").GetGuid());
+        Assert.Equal(FirstChapter, oldest.GetProperty("chapterId").GetString());
+        Assert.Equal(new string('a', 59), oldest.GetProperty("title").GetString());
+        Assert.Equal(start, oldest.GetProperty("createdAt").GetDateTimeOffset());
+        Assert.Equal(start.AddMinutes(2), oldest.GetProperty("lastMessageAt").GetDateTimeOffset());
+
+        var all = await client.GetFromJsonAsync<JsonElement>("/api/conversations?limit=1000");
+        var ids = all.EnumerateArray().Select(c => c.GetProperty("id").GetGuid()).ToList();
+        Assert.True(ids.Count <= 50);
+        Assert.DoesNotContain(foreign, ids);
+        Assert.DoesNotContain(anonymous, ids);
     }
 
     [Fact]
@@ -288,7 +428,7 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
         var chapters = await client.GetFromJsonAsync<JsonElement>("/api/chapters");
         Assert.Equal(3, chapters.GetArrayLength());
         var chapter = await client.GetFromJsonAsync<JsonElement>($"/api/chapters/{FirstChapter}");
-        Assert.Equal(3, chapter.GetProperty("sections").GetArrayLength());
+        Assert.Equal(3, chapter.GetProperty("tasks").GetArrayLength());
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/chapters/yok")).StatusCode);
 
         var stats = await client.GetFromJsonAsync<JsonElement>("/api/stats");
@@ -327,7 +467,8 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
         Assert.Subset(paths, new HashSet<string>
         {
             "/api/chat", "/api/conversations/{id}", "/api/chapters", "/api/chapters/{slug}", "/api/quizzes",
-            "/api/quizzes/{id}/attempts", "/api/me", "/api/me/progress", "/api/messages/{id}/feedback", "/api/stats",
+            "/api/quizzes/{id}/answers", "/api/conversations",
+            "/api/chapters/{slug}/tasks/{key}/check", "/api/chapters/{slug}/tasks/{key}/hints", "/api/me", "/api/me/progress", "/api/messages/{id}/feedback", "/api/stats",
         });
         var schemas = document.GetProperty("components").GetProperty("schemas");
         Assert.True(schemas.TryGetProperty("ChatStreamEvents", out _));
@@ -347,6 +488,7 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
 
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/me")).StatusCode);
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/me/progress")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/conversations")).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/dev/llm-ping")).StatusCode);
             Assert.Contains("OrbitNet", await client.GetStringAsync("/harita"), StringComparison.Ordinal);
         }
@@ -390,19 +532,60 @@ public sealed class ApiContractTests(PostgresFixture postgres) : IClassFixture<P
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    private static async Task<JsonElement> SolveAsync(HttpClient client, int[] selected)
+    /// <summary>FakeQuizGenerator'da 3 doğru veren seçimler.</summary>
+    private static readonly int[] FirstOptionScoresThree = [1, 1, 0, 0, 1];
+
+    /// <summary>Yeni bir quiz çözer ve deneme özetini döner.</summary>
+    private static async Task<JsonElement> SolveAsync(HttpClient client, int[] selected) =>
+        await CompleteAsync(client, await CreateQuizAsync(client), selected);
+
+    private static async Task<JsonElement> CompleteAsync(HttpClient client, JsonElement quiz, int[] selected)
     {
-        var response = await SubmitAsync(client, await CreateQuizAsync(client), selected);
+        var last = default(JsonElement);
+        for (var i = 0; i < selected.Length; i++)
+        {
+            last = await ReadAsync(await AnswerAsync(client, quiz, i, selected[i]));
+        }
+
+        return last.GetProperty("attempt");
+    }
+
+    private static Task<HttpResponseMessage> AnswerAsync(
+        HttpClient client, JsonElement quiz, int question, int selectedIndex) =>
+        client.PostAsJsonAsync(
+            $"/api/quizzes/{quiz.GetProperty("id").GetGuid()}/answers",
+            new { questionId = quiz.GetProperty("questions")[question].GetProperty("id").GetGuid(), selectedIndex });
+
+    private static async Task<JsonElement> ReadAsync(HttpResponseMessage response)
+    {
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
-    private static Task<HttpResponseMessage> SubmitAsync(HttpClient client, JsonElement quiz, int[] selected)
+    private static async Task<int> TotalPointsAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonElement>("/api/me/progress")).GetProperty("totalPoints").GetInt32();
+
+    private static async Task<JsonElement> ChapterProgressAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonElement>($"/api/chapters/{FirstChapter}")).GetProperty("progress");
+
+    /// <summary>Veritabanı testler arasında ortak; ilerleme sıfırdan başlamalı.</summary>
+    private static async Task ResetProgressAsync(WebApplicationFactory<Program> factory)
     {
-        var answers = quiz.GetProperty("questions").EnumerateArray()
-            .Select((q, i) => new { questionId = q.GetProperty("id").GetGuid(), selectedIndex = selected[i] });
-        return client.PostAsJsonAsync($"/api/quizzes/{quiz.GetProperty("id").GetGuid()}/attempts", new { answers });
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+        await db.UserTaskProgress.ExecuteDeleteAsync();
+        await db.UserChapterProgress.ExecuteDeleteAsync();
     }
+
+    /// <summary>Production'da migration ve seed çalışmadığı için veri önce Development ile hazırlanır.</summary>
+    private async Task PrepareDatabaseAsync()
+    {
+        await using var development = CreateFactory();
+        using var _ = development.CreateClient();
+    }
+
+    private static Message NewMessage(Guid conversationId, string role, string content, DateTimeOffset at) =>
+        new() { Id = Guid.NewGuid(), ConversationId = conversationId, Role = role, Content = content, CreatedAt = at };
 
     private sealed class EmptyRetriever : IRetriever
     {
