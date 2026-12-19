@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { CHAPTER_POINTS } from '../../lib/points';
 import { Button } from '../Button/Button';
 import { ChapterMeter } from '../ChapterMeter/ChapterMeter';
 import { Planet, type PlanetPalette } from '../Planet/Planet';
@@ -11,6 +10,8 @@ interface ChapterCompleteProps {
     text: string;
     palette: PlanetPalette;
     seed: number;
+    /** Bu bölümden kazanılan puan; sunucudan gelir. */
+    points: number;
     progress?: { done: number; total: number };
     next: { label: string; to: string };
     onSkip: () => void;
@@ -23,6 +24,7 @@ export function ChapterComplete({
     text,
     palette,
     seed,
+    points,
     progress,
     next,
     onSkip,
@@ -35,7 +37,7 @@ export function ChapterComplete({
             <span className={styles.label}>{t('complete.eyebrow', { number })}</span>
             <h2 className={styles.title}>{name}</h2>
             <p className={styles.text}>{text}</p>
-            <p className={styles.points}>{t('complete.points', { points: CHAPTER_POINTS })}</p>
+            {points > 0 && <p className={styles.points}>{t('complete.points', { points })}</p>}
             {progress && <ChapterMeter {...progress} />}
             <div className={styles.actions}>
                 <Button to={next.to} onClick={onSkip}>

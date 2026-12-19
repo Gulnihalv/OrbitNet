@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -12,7 +12,6 @@ import { SourceQuote } from '../components/SourceQuote/SourceQuote';
 import { StarField } from '../components/StarField/StarField';
 import { Toast } from '../components/Toast/Toast';
 import { cx } from '../lib/cx';
-import { QUIZ_POINTS_PER_CORRECT } from '../lib/points';
 import { CompletionScene } from './learning/CompletionScene';
 import { useChapterCompletion } from './learning/useChapterCompletion';
 import { Shell } from './Shell';
@@ -34,6 +33,7 @@ function QuizView({ slug }: { slug: string }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const me = useMe();
+    const queryClient = useQueryClient();
     const chapter = useChapter(slug);
     const completion = useChapterCompletion(slug);
     const [interrupted, setInterrupted] = useState(
@@ -49,9 +49,14 @@ function QuizView({ slug }: { slug: string }) {
         gcTime: 0,
         retry: false,
         queryFn: async () => {
-            const created = await createQuiz(slug);
-            sessionStorage.setItem(marker(slug), created.id);
-            return created;
+            try {
+                const created = await createQuiz(slug);
+                sessionStorage.setItem(marker(slug), created.id);
+                return created;
+            } finally {
+                // Hak düştü (ya da iade edildi); üst çubuktaki sayı tazelenir.
+                void queryClient.invalidateQueries({ queryKey: ['limits'] });
+            }
         },
     });
 
@@ -83,22 +88,33 @@ function QuizView({ slug }: { slug: string }) {
                 state="kesildi"
                 palette={chapter.data.planet.palette}
                 seed={chapter.data.planet.seed}
+                total={chapter.data.quiz.questionCount}
+                pass={chapter.data.quiz.passScore}
                 chapterTo={chapterTo}
                 onRetry={restart}
                 onSkip={leave}
             />
         );
     } else if (quiz.isError) {
-        const locked = quiz.error instanceof ApiError && quiz.error.status === 401;
-        body = locked ? (
-            <Notice tone="bilgi" action={{ label: t('nav.login'), to: '/giris' }}>
-                {t('chapters.lockedNote')}
-            </Notice>
-        ) : (
-            <Notice tone="hata" live action={{ label: t('quiz.retry'), onClick: restart }}>
-                {t('quiz.failed')}
-            </Notice>
-        );
+        const status = quiz.error instanceof ApiError ? quiz.error.status : undefined;
+        body =
+            status === 401 ? (
+                <Notice tone="bilgi" action={{ label: t('nav.login'), to: '/giris' }}>
+                    {t('chapters.lockedNote')}
+                </Notice>
+            ) : status === 429 ? (
+                <Notice
+                    tone="limit"
+                    live
+                    action={{ label: t('quiz.backToChapter'), to: chapterTo }}
+                >
+                    {t(me.data ? 'quiz.limitSignedIn' : 'quiz.limit')}
+                </Notice>
+            ) : (
+                <Notice tone="hata" live action={{ label: t('quiz.retry'), onClick: restart }}>
+                    {t('quiz.failed')}
+                </Notice>
+            );
     } else if (!quiz.data) {
         body = (
             <p className={styles.muted} role="status">
@@ -158,7 +174,7 @@ function QuizRun({ quiz, chapter, signedIn, onFinished, onLost, onRetry, onSkip 
     const [index, setIndex] = useState(0);
     const [picked, setPicked] = useState<number>();
     const [answer, setAnswer] = useState<Schemas['QuizAnswerResponse']>();
-    const [correct, setCorrect] = useState(0);
+    const [points, setPoints] = useState(0);
     const [summary, setSummary] = useState<Schemas['QuizAttemptSummary']>();
     const [showResult, setShowResult] = useState(false);
     const [cheering, setCheering] = useState(false);
@@ -184,7 +200,7 @@ function QuizRun({ quiz, chapter, signedIn, onFinished, onLost, onRetry, onSkip 
             });
             setAnswer(response);
             if (response.isCorrect) {
-                setCorrect((x) => x + 1);
+                setPoints((x) => x + response.pointsEarned);
                 setCheering(true);
             }
             if (response.attempt) {
@@ -220,6 +236,7 @@ function QuizRun({ quiz, chapter, signedIn, onFinished, onLost, onRetry, onSkip 
                 seed={chapter.planet.seed}
                 score={summary.score}
                 total={summary.questionCount}
+                pass={quiz.rules.passScore}
                 points={summary.pointsEarned}
                 note={signedIn ? undefined : t('quiz.loginToSave')}
                 chapterTo={`/bolumler/${chapter.slug}`}
@@ -246,11 +263,7 @@ function QuizRun({ quiz, chapter, signedIn, onFinished, onLost, onRetry, onSkip 
                         total,
                     })}
                 </span>
-                {signedIn && (
-                    <span className={styles.points}>
-                        {t('quiz.points', { points: correct * QUIZ_POINTS_PER_CORRECT })}
-                    </span>
-                )}
+                {signedIn && <span className={styles.points}>{t('quiz.points', { points })}</span>}
             </div>
             <ChapterMeter
                 bare
@@ -265,7 +278,7 @@ function QuizRun({ quiz, chapter, signedIn, onFinished, onLost, onRetry, onSkip 
                     <Toast
                         title={
                             signedIn
-                                ? t('quiz.cheerPoints', { points: QUIZ_POINTS_PER_CORRECT })
+                                ? t('quiz.cheerPoints', { points: answer?.pointsEarned ?? 0 })
                                 : t('quiz.cheer')
                         }
                         note={

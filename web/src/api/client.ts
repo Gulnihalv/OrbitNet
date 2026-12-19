@@ -34,6 +34,22 @@ export function useMe() {
     });
 }
 
+/** Girişsiz ziyaretçi de kalan hakkını görür. Soru sorulunca ya da quiz açılınca tazelenir. */
+export function useLimits() {
+    return useQuery({
+        queryKey: ['limits'],
+        queryFn: ({ signal }) => getJson<Schemas['LimitsResponse']>('/api/limits', signal),
+    });
+}
+
+/** Giriş GitHub'a yönlendiren tam sayfa gezinmesidir; döndüğü yol yalnızca bu alan adındaki bir yol olabilir. */
+export const loginUrl = (returnUrl: string) =>
+    `/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`;
+
+export async function signOut() {
+    await request('/auth/logout', { method: 'POST' });
+}
+
 export function useChapters() {
     return useQuery({
         queryKey: ['chapters'],

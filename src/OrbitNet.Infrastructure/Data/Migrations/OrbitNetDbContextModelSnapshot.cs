@@ -262,6 +262,10 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AnonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("anon_id");
+
                     b.Property<int?>("ChapterId")
                         .HasColumnType("integer")
                         .HasColumnName("chapter_id");
@@ -278,6 +282,9 @@ namespace OrbitNet.Infrastructure.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_conversations");
+
+                    b.HasIndex("AnonId")
+                        .HasDatabaseName("ix_conversations_anon_id");
 
                     b.HasIndex("ChapterId")
                         .HasDatabaseName("ix_conversations_chapter_id");
@@ -549,6 +556,9 @@ namespace OrbitNet.Infrastructure.Data.Migrations
                     b.HasIndex("ConversationId")
                         .HasDatabaseName("ix_messages_conversation_id");
 
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_messages_created_at");
+
                     b.ToTable("messages", (string)null);
                 });
 
@@ -753,6 +763,10 @@ namespace OrbitNet.Infrastructure.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<Guid?>("AnonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("anon_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
@@ -775,6 +789,15 @@ namespace OrbitNet.Infrastructure.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_rate_limit_events");
+
+                    b.HasIndex("AnonId", "Kind", "CreatedAt")
+                        .HasDatabaseName("ix_rate_limit_events_anon_id_kind_created_at");
+
+                    b.HasIndex("IpHash", "Kind", "CreatedAt")
+                        .HasDatabaseName("ix_rate_limit_events_ip_hash_kind_created_at");
+
+                    b.HasIndex("UserId", "Kind", "CreatedAt")
+                        .HasDatabaseName("ix_rate_limit_events_user_id_kind_created_at");
 
                     b.ToTable("rate_limit_events", (string)null);
                 });

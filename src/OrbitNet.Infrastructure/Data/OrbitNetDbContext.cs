@@ -90,12 +90,15 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
             e.ToTable("conversations");
             e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId);
             e.HasOne<Chapter>().WithMany().HasForeignKey(x => x.ChapterId);
+            e.HasIndex(x => x.AnonId);
             CreatedNow(e.Property(x => x.CreatedAt));
         });
 
         modelBuilder.Entity<Message>(e =>
         {
             e.ToTable("messages");
+            // Günlük bütçe toplamı created_at aralığıyla okunur.
+            e.HasIndex(x => x.CreatedAt);
             // Sentinel true: false değeri açıkça yazılsın, veritabanı varsayılanına düşmesin.
             e.Property(x => x.IsComplete).HasDefaultValue(true).HasSentinel(true);
             e.HasOne<Conversation>().WithMany().HasForeignKey(x => x.ConversationId);
@@ -213,6 +216,9 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
         modelBuilder.Entity<RateLimitEvent>(e =>
         {
             e.ToTable("rate_limit_events");
+            e.HasIndex(x => new { x.UserId, x.Kind, x.CreatedAt });
+            e.HasIndex(x => new { x.AnonId, x.Kind, x.CreatedAt });
+            e.HasIndex(x => new { x.IpHash, x.Kind, x.CreatedAt });
             CreatedNow(e.Property(x => x.CreatedAt));
         });
     }

@@ -18,6 +18,7 @@ const chapterRoutes = (chapter = detail()) => ({
 const quiz = {
     id: 'q1',
     chapterId: 'bolum-1',
+    rules: { questionCount: 5, passScore: 3, pointsPerCorrectAnswer: 10 },
     questions: [1, 2].map((n) => ({
         id: `s${n}`,
         question: `Soru metni ${n}`,
@@ -32,6 +33,7 @@ const answer = (isCorrect: boolean, attempt: object | null = null) =>
         explanation: 'Açıklama.',
         sourceQuote: 'A quote.',
         attempt,
+        pointsEarned: isCorrect ? 10 : 0,
     });
 
 const attempt = (passed: boolean) => ({
@@ -124,6 +126,7 @@ describe('Quiz', () => {
                                   completedAt: '2026-12-14T00:00:00Z',
                               }
                             : null,
+                        completionPoints: done ? 50 : null,
                     }),
                 ),
             'POST /api/quizzes/q1/answers': (body) => {
@@ -191,7 +194,7 @@ describe('Bölüm', () => {
         stubApi({
             ...chapterRoutes(),
             'POST /api/chapters/bolum-1/tasks/gorev-1/check': () =>
-                Response.json({ correct: true }),
+                Response.json({ correct: true, pointsEarned: 15 }),
         });
         renderApp('/bolumler/bolum-1');
 

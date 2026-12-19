@@ -23,6 +23,12 @@ public sealed class ApiEndpointTests : IAsyncLifetime
             // Boş değer, Development'ta geliştiricinin user-secrets'ındaki veritabanının kullanılmasını engeller.
             builder.UseSetting("ConnectionStrings:Postgres", connectionString ?? string.Empty);
             builder.UseSetting("Content:ChaptersPath", TestContent.ChaptersPath);
+            builder.UseSetting("Limits:Secret", TestContent.Secret);
+            // Limit testleri kendi değerlerini verir; diğer testler günlük hakka takılmasın.
+            builder.UseSetting("Limits:AnonymousQuestionsPerDay", "10000");
+            builder.UseSetting("Limits:AnonymousQuizzesPerDay", "10000");
+            builder.UseSetting("Limits:UserQuestionsPerDay", "10000");
+            builder.UseSetting("Limits:UserQuizzesPerDay", "10000");
         });
 
     [Fact]

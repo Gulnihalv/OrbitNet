@@ -23,6 +23,7 @@ export function CompletionScene({
             text={chapter.outroText}
             palette={chapter.planet.palette}
             seed={chapter.planet.seed}
+            points={chapter.completionPoints ?? 0}
             progress={level && { done: level.current, total: level.max }}
             next={
                 next

@@ -5,6 +5,9 @@ namespace OrbitNet.Infrastructure.Tests;
 /// </summary>
 internal static class TestContent
 {
+    /// <summary>Yalnızca testler için; gerçek bir anahtar değildir.</summary>
+    public const string Secret = "test-only-secret";
+
     public static string ChaptersPath { get; } = Path.Combine(AppContext.BaseDirectory, "Fixtures", "chapters.json");
 
     /// <summary>Gerçek içeriğin kopyası; yalnızca doğrulayıcıdan geçirilir.</summary>

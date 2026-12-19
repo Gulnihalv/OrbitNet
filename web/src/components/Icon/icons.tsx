@@ -22,6 +22,9 @@ function Icon({ paths, size = 22 }: { paths: string[]; size?: number }) {
 export const ArrowIcon = ({ size }: { size?: number }) => (
     <Icon size={size} paths={['M5 12h14', 'M13 6l6 6-6 6']} />
 );
+export const LogoutIcon = ({ size }: { size?: number }) => (
+    <Icon size={size} paths={['M10 4H5v16h5', 'M16 8l4 4-4 4', 'M20 12H9']} />
+);
 export const MenuIcon = ({ size }: { size?: number }) => (
     <Icon size={size} paths={['M4 7h16', 'M4 12h16', 'M4 17h16']} />
 );

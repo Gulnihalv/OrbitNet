@@ -9,6 +9,8 @@ interface ButtonProps {
     variant?: 'birincil' | 'ikincil' | 'sessiz';
     /** Verilirse bağlantı, verilmezse düğme üretilir. */
     to?: string;
+    /** Tam sayfa gezinmesi (sunucu yolları); uygulama içi yollar için <c>to</c> kullanılır. */
+    href?: string;
     onClick?: () => void;
     type?: 'button' | 'submit';
     disabled?: boolean;
@@ -22,6 +24,7 @@ export function Button({
     children,
     variant = 'birincil',
     to,
+    href,
     onClick,
     type = 'button',
     disabled,
@@ -38,6 +41,14 @@ export function Button({
             {trailingIcon && <ArrowIcon size={20} />}
         </>
     );
+
+    if (href) {
+        return (
+            <a className={classes} href={href} onClick={onClick}>
+                {content}
+            </a>
+        );
+    }
 
     return to ? (
         <Link className={classes} to={to} onClick={onClick}>

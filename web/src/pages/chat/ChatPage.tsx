@@ -158,6 +158,9 @@ export function ChatPage() {
             if (event.type === 'meta' || event.type === 'done') {
                 void queryClient.invalidateQueries({ queryKey: ['conversations'] });
             }
+            if (event.type === 'meta' || event.type === 'error') {
+                void queryClient.invalidateQueries({ queryKey: ['limits'] });
+            }
         });
     }
 
@@ -315,6 +318,7 @@ export function ChatPage() {
                             voice={voices[i % voices.length]!}
                             onCite={cite}
                             onStop={stop}
+                            signedIn={signedIn}
                             onQuiz={
                                 summary && (() => void navigate(`/bolumler/${summary.slug}/quiz`))
                             }

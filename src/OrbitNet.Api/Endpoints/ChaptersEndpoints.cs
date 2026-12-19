@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using OrbitNet.Api.Auth;
 using OrbitNet.Api.Contracts;
 using OrbitNet.Infrastructure.Data;
@@ -44,7 +45,7 @@ public static class ChaptersEndpoints
     }
 
     private static async Task<IResult> GetAsync(
-        string slug, ClaimsPrincipal user, OrbitNetDbContext db, CancellationToken ct)
+        string slug, ClaimsPrincipal user, OrbitNetDbContext db, IOptions<QuizOptions> quiz, CancellationToken ct)
     {
         var chapter = await db.Chapters.AsNoTracking()
             .Include(c => c.Tasks)
@@ -63,6 +64,13 @@ public static class ChaptersEndpoints
                 p => new TaskProgressResponse(p.Status, p.HintsUsed, p.SolutionRevealed),
                 ct);
 
+        var completionPoints = progress.GetValueOrDefault(chapter.Id)?.CompletedAt is null
+            ? null
+            : await db.XpEvents
+                .Where(e => e.UserId == userId && e.Type == "chapter_completed" && e.RefId == chapter.Slug)
+                .Select(e => (int?)e.Points)
+                .FirstOrDefaultAsync(ct);
+
         return TypedResults.Ok(new ChapterDetail(
             chapter.Ordinal,
             chapter.Slug,
@@ -72,7 +80,9 @@ public static class ChaptersEndpoints
             chapter.UnlockRule,
             Planet.FromJson(chapter.Planet),
             [.. chapter.Tasks.OrderBy(t => t.Ordinal).Select(t => ToResponse(t, tasks.GetValueOrDefault(t.Key)))],
-            progress.GetValueOrDefault(chapter.Id)));
+            progress.GetValueOrDefault(chapter.Id),
+            quiz.Value.ToRules(),
+            completionPoints));
     }
 
     private static ChapterTaskResponse ToResponse(ChapterTask task, TaskProgressResponse? progress)

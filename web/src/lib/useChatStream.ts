@@ -3,11 +3,23 @@ import type { Schemas } from '../api/client';
 import { toChatEvent, type ChatEvent } from './chatEvents';
 import { createSseParser } from './sse';
 
-/** İstemcinin ürettiği hata kodları: <c>network</c> ve <c>limit</c> (429). */
-const failure = (code: 'network' | 'limit'): ChatEvent => ({
+/** İstemcinin ürettiği hata kodları: <c>network</c>, <c>limit</c> (429) ve <c>budget</c> (503, günlük bütçe). */
+const failure = (code: 'network' | 'limit' | 'budget'): ChatEvent => ({
     type: 'error',
     data: { code, message: '' },
 });
+
+/** 503 her zaman bütçe değildir: yalnızca sunucunun <c>daily_budget</c> kodu bütçe sigortasıdır. */
+async function failureCode(response: Response): Promise<'network' | 'limit' | 'budget'> {
+    if (response.status === 429) return 'limit';
+    if (response.status !== 503) return 'network';
+    try {
+        const problem = (await response.json()) as { code?: string };
+        return problem.code === 'daily_budget' ? 'budget' : 'network';
+    } catch {
+        return 'network';
+    }
+}
 
 export async function streamChat(
     request: Schemas['ChatRequest'],
@@ -29,7 +41,7 @@ export async function streamChat(
             signal,
         });
         if (!response.ok || !response.body) {
-            emit(failure(response.status === 429 ? 'limit' : 'network'));
+            emit(failure(await failureCode(response)));
             return;
         }
 
