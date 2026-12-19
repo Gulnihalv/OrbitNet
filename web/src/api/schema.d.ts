@@ -449,6 +449,7 @@ export interface components {
             content: string;
             /** Format: date-time */
             createdAt: string;
+            isComplete: boolean;
             citations: components["schemas"]["Citation"][];
         };
         Planet: {

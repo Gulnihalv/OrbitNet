@@ -96,6 +96,8 @@ public sealed class OrbitNetDbContext(DbContextOptions<OrbitNetDbContext> option
         modelBuilder.Entity<Message>(e =>
         {
             e.ToTable("messages");
+            // Sentinel true: false değeri açıkça yazılsın, veritabanı varsayılanına düşmesin.
+            e.Property(x => x.IsComplete).HasDefaultValue(true).HasSentinel(true);
             e.HasOne<Conversation>().WithMany().HasForeignKey(x => x.ConversationId);
             CreatedNow(e.Property(x => x.CreatedAt));
         });

@@ -29,5 +29,6 @@ public sealed record ConversationResponse(
 public sealed record ConversationSummary(
     Guid Id, string? ChapterId, string Title, DateTimeOffset CreatedAt, DateTimeOffset LastMessageAt);
 
+/// <summary><c>IsComplete</c> false ise cevap akışı yarıda kesildi.</summary>
 public sealed record MessageResponse(
-    Guid Id, string Role, string Content, DateTimeOffset CreatedAt, IReadOnlyList<Citation> Citations);
+    Guid Id, string Role, string Content, DateTimeOffset CreatedAt, bool IsComplete, IReadOnlyList<Citation> Citations);

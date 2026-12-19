@@ -10,6 +10,13 @@ public sealed class RagTrace
 {
     public string? RewrittenQuery { get; internal set; }
 
+    /// <summary>Uzak servisin raporladığı deney koşulu (yalnızca Remote modda).</summary>
+    public string? Condition { get; internal set; }
+
+    public int InputTokens { get; internal set; }
+    public int OutputTokens { get; internal set; }
+    public long LatencyMs { get; internal set; }
+
     /// <summary>Sıralama adımından çıkan parçaların skorları (chunk_id → skor).</summary>
     public Dictionary<string, double> Scores { get; } = new(StringComparer.Ordinal);
 }

@@ -53,6 +53,9 @@ internal static class RagStepCatalog
             ["Fake"] = _ => new FakeQuizGenerator(),
         });
 
+    /// <summary>Seçili quiz üretici implementasyonunu çözer (Remote modda kullanılmaz).</summary>
+    public static IQuizGenerator CreateQuizGenerator(IServiceProvider sp) => QuizGenerator.Resolve(sp);
+
     /// <summary>Her adımı, seçili implementasyonu ayardan çözen bir fabrikayla kaydeder.</summary>
     public static void Register(IServiceCollection services)
     {
@@ -61,7 +64,6 @@ internal static class RagStepCatalog
         Reranker.Register(services);
         ContextBuilder.Register(services);
         AnswerGenerator.Register(services);
-        QuizGenerator.Register(services);
     }
 
     /// <summary>Eksik ya da bilinmeyen adım adlarını hata iletisi olarak döndürür.</summary>
@@ -89,12 +91,13 @@ internal static class RagStepCatalog
         private readonly Dictionary<string, Func<IServiceProvider, TService>> _implementations =
             new(implementations, StringComparer.OrdinalIgnoreCase);
 
-        public void Register(IServiceCollection services) =>
-            services.AddSingleton(sp =>
-            {
-                var chosen = selected(sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<RagOptions>>().Value.Steps);
-                return _implementations[chosen!](sp);
-            });
+        public void Register(IServiceCollection services) => services.AddSingleton(Resolve);
+
+        public TService Resolve(IServiceProvider sp)
+        {
+            var chosen = selected(sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<RagOptions>>().Value.Steps);
+            return _implementations[chosen!](sp);
+        }
 
         public string? Validate(RagStepOptions options)
         {

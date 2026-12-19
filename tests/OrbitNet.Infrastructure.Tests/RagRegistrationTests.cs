@@ -6,6 +6,7 @@ using OrbitNet.Core.Quiz;
 using OrbitNet.Core.Rag;
 using OrbitNet.Infrastructure.Fakes;
 using OrbitNet.Infrastructure.Rag;
+using OrbitNet.Infrastructure.Rag.Remote;
 
 namespace OrbitNet.Infrastructure.Tests;
 
@@ -101,5 +102,32 @@ public class RagRegistrationTests
 
         var ex = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
         Assert.Contains("Rag:Pipeline", ex.Message);
+    }
+
+    [Fact]
+    public async Task RemoteMode_ResolvesRemoteAdapters_WithoutStepSettings()
+    {
+        using var host = BuildHost(new Dictionary<string, string?> { ["Rag:Mode"] = "Remote", ["Rag:Pipeline:RetrieveTopK"] = "20", ["Rag:Pipeline:RerankTopN"] = "4" });
+        await host.StartAsync();
+        using var scope = host.Services.CreateScope();
+
+        Assert.IsType<RemoteRagPipeline>(scope.ServiceProvider.GetRequiredService<IRagPipeline>());
+        Assert.IsType<RemoteQuizGenerator>(scope.ServiceProvider.GetRequiredService<IQuizGenerator>());
+        await host.StopAsync();
+    }
+
+    [Theory]
+    [InlineData("Rag:Remote:BaseUrl", "yanlis-adres")]
+    [InlineData("Rag:Remote:Timeout", "00:00:00")]
+    [InlineData("Rag:Remote:QuizTimeout", "-00:00:01")]
+    public async Task RemoteMode_InvalidSettings_FailOnStart(string key, string value)
+    {
+        var settings = Defaults();
+        settings["Rag:Mode"] = "Remote";
+        settings[key] = value;
+        using var host = BuildHost(settings);
+
+        var ex = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync());
+        Assert.Contains("Rag:Remote", ex.Message);
     }
 }
