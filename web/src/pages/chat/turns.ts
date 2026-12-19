@@ -9,6 +9,8 @@ export interface Turn {
     citations: Schemas['Citation'][];
     status: 'streaming' | 'done' | 'refusal' | 'error' | 'limit' | 'stopped';
     errorCode?: string;
+    /** Akış delta'lardan sonra koptu; cevap yarım. */
+    interrupted?: boolean;
     /** Geri bildirim için; yalnızca kaydedilmiş cevapta vardır. */
     messageId?: string;
 }
@@ -32,6 +34,7 @@ export function applyEvent(turn: Turn, event: ChatEvent): Turn {
         case 'error':
             return {
                 ...turn,
+                interrupted: turn.answer !== '',
                 status: event.data.code === 'limit' ? 'limit' : 'error',
                 errorCode: event.data.code,
             };
@@ -55,6 +58,7 @@ export function turnsFromMessages(messages: Schemas['MessageResponse'][]): Turn[
                 messageId: reply.id,
                 // Boş içerik, kaynakta bulunamayan soru demektir.
                 status: reply.content === '' ? 'refusal' : 'done',
+                interrupted: !reply.isComplete,
             },
         ];
     });

@@ -22,6 +22,8 @@ internal sealed record RemoteUsage(int InputTokens, int OutputTokens);
 
 internal sealed record RemoteDone(RemoteUsage? Usage, long LatencyMs);
 
+internal sealed record RemoteHealth(string? ChunksSha256);
+
 internal sealed record RemoteError(string? Message);
 
 internal sealed record RemoteQuizSource(string Url, string Anchor);

@@ -38,7 +38,7 @@ export function AnswerTurn({ turn, voice, onCite, onRetry, onStop, onQuiz }: Ans
     const streaming = turn.status === 'streaming';
     const actions: MessageAction[] = streaming
         ? [{ label: t('chat.stop'), onClick: onStop }]
-        : turn.status === 'done' && turn.messageId
+        : turn.status === 'done' && turn.messageId && !turn.interrupted
           ? [
                 ...(onQuiz ? [{ label: t('chat.makeQuiz'), onClick: onQuiz }] : []),
                 { label: t('chat.helpful'), onClick: () => void rate(1), pressed: rating === 1 },
@@ -66,6 +66,7 @@ export function AnswerTurn({ turn, voice, onCite, onRetry, onStop, onQuiz }: Ans
             <p className={styles.feedback} role="status">
                 {feedbackFailed ? t('chat.feedbackFailed') : rating ? t('chat.feedbackThanks') : ''}
             </p>
+            {turn.interrupted && <p className={styles.stopped}>{t('chat.interrupted')}</p>}
             {turn.status === 'stopped' && <p className={styles.stopped}>{t('chat.stopped')}</p>}
             {turn.status === 'refusal' && (
                 <Notice tone="sinyal" live>

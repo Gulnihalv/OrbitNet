@@ -10,6 +10,7 @@ using OrbitNet.Api.Learning;
 using OrbitNet.Core.Quiz;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
+using OrbitNet.Infrastructure.Rag;
 using OrbitNet.Infrastructure.Rag.Remote;
 
 namespace OrbitNet.Api.Endpoints;
@@ -47,6 +48,7 @@ public static partial class QuizzesEndpoints
         ClaimsPrincipal user,
         OrbitNetDbContext db,
         IQuizGenerator generator,
+        IOptions<RagOptions> rag,
         ILogger<QuizLog> logger,
         CancellationToken ct)
     {
@@ -81,7 +83,7 @@ public static partial class QuizzesEndpoints
             return TypedResults.Problem(title: "Quiz üretilemedi.", statusCode: StatusCodes.Status502BadGateway);
         }
 
-        var versions = await db.FindIndexVersionsAsync([.. drafts.Select(d => d.ChunkId)], ct);
+        var versions = await db.FindIndexVersionsAsync([.. drafts.Select(d => d.ChunkId)], rag.Value.Mode == RagMode.Remote, ct);
         if (drafts.Count == 0 || drafts.Any(d => !versions.ContainsKey(d.ChunkId)))
         {
             return TypedResults.Problem(title: "Quiz üretilemedi.", statusCode: StatusCodes.Status502BadGateway);

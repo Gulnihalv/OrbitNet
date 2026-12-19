@@ -7,14 +7,16 @@ internal static class ChunkLookup
 {
     /// <summary>
     /// RAG arayüzleri yalnızca chunk_id taşır; yabancı anahtar için indeks sürümünü bulur.
-    /// Etkin sürüm varsa o, yoksa en yeni sürüm seçilir.
+    /// <paramref name="activeOnly"/> true ise yalnızca etkin sürümde aranır (Remote mod: eski sürüme geri düşülmez).
+    /// Değilse etkin sürüm varsa o, yoksa en yeni sürüm seçilir.
     /// </summary>
     public static async Task<Dictionary<string, int>> FindIndexVersionsAsync(
-        this OrbitNetDbContext db, IReadOnlyCollection<string> chunkIds, CancellationToken ct)
+        this OrbitNetDbContext db, IReadOnlyCollection<string> chunkIds, bool activeOnly, CancellationToken ct)
     {
         var rows = await db.Chunks
             .Where(c => chunkIds.Contains(c.ChunkId))
             .Join(db.IndexVersions, c => c.IndexVersion, v => v.Id, (c, v) => new { c.ChunkId, v.Id, v.IsActive })
+            .Where(r => !activeOnly || r.IsActive)
             .ToListAsync(ct);
 
         return rows

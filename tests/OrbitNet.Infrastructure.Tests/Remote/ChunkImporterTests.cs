@@ -57,6 +57,8 @@ public sealed class ChunkImporterTests : IAsyncLifetime
         Assert.Equal((2, 3), (result.Documents, result.Chunks));
         var version = await db.IndexVersions.SingleAsync();
         Assert.Equal(("external:python", true), (version.EmbeddingModel, version.IsActive));
+        var expectedHash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(await File.ReadAllBytesAsync(file)));
+        Assert.Equal(expectedHash, version.Strategy.GetProperty("chunks_sha256").GetString());
         var chunks = await db.Chunks.ToListAsync();
         Assert.All(chunks, c => Assert.Equal((version.Id, null), (c.IndexVersion, c.Embedding)));
         Assert.Equal("https://learn.microsoft.com/en-us/ef/a.md", (await db.Documents.FirstAsync(d => d.Path == "a.md")).Url);

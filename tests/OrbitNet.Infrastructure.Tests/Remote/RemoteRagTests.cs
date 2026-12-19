@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OrbitNet.Core.Rag;
 using OrbitNet.Infrastructure.Data;
+using OrbitNet.Infrastructure.Data.Entities;
 using OrbitNet.Infrastructure.Indexing.Import;
 using OrbitNet.Infrastructure.Indexing.Output;
 
@@ -32,7 +33,13 @@ public sealed class RemoteRagTests(PostgresFixture postgres) : IClassFixture<Pos
         var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
         await db.Database.MigrateAsync();
         await ChunkImporter.ImportAsync(db, await WriteChunksAsync(Chunks()), CancellationToken.None);
+        _chunksSha = ActiveHash(await db.IndexVersions.SingleAsync(v => v.IsActive));
+        _server.ChunksSha256 = _chunksSha;
     }
+
+    private string _chunksSha = string.Empty;
+
+    private static string ActiveHash(IndexVersion version) => version.Strategy.GetProperty("chunks_sha256").GetString()!;
 
     public async Task DisposeAsync() => await _server.DisposeAsync();
 
@@ -464,6 +471,201 @@ public sealed class RemoteRagTests(PostgresFixture postgres) : IClassFixture<Pos
         finally
         {
             _server.HealthStatus = 200;
+        }
+    }
+
+    [Fact]
+    public async Task Health_RemoteMode_MatchingChunksHash_IsHealthy()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        var body = await (await client.GetAsync("/health")).Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal("Healthy", body.GetProperty("status").GetString());
+    }
+
+    [Theory]
+    [InlineData("farkli", "farklı chunks.jsonl")]
+    [InlineData(null, "chunksSha256 bildirmiyor")]
+    public async Task Health_RemoteMode_HashMismatch_IsDegradedWithMessage(string? pythonHash, string expectedMessage)
+    {
+        _server.ChunksSha256 = pythonHash;
+        try
+        {
+            await using var factory = CreateFactory();
+            using var client = factory.CreateClient();
+
+            var response = await client.GetAsync("/health");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Degraded", body.GetProperty("status").GetString());
+            Assert.Contains(expectedMessage, body.GetProperty("message").GetString());
+        }
+        finally
+        {
+            _server.ChunksSha256 = _chunksSha;
+        }
+    }
+
+    [Fact]
+    public async Task Health_RemoteMode_NoActiveVersion_IsDegraded()
+    {
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        await WithoutActiveVersionAsync(factory, async () =>
+        {
+            var body = await (await client.GetAsync("/health")).Content.ReadFromJsonAsync<JsonElement>();
+
+            Assert.Equal("Degraded", body.GetProperty("status").GetString());
+            Assert.Contains("Etkin indeks sürümü yok", body.GetProperty("message").GetString());
+        });
+    }
+
+    // --- tamamlanmamış cevap, kalıcı kolonlar, yalnız aktif sürüm ---
+
+    [Fact]
+    public async Task Chat_Done_FillsAssistantColumns()
+    {
+        _server.OnAnswer = Script(("meta", Meta()), ("delta", new { text = "Cevap" }), ("done", Done()));
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        var events = await AskAsync(client, new { message = "soru" });
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+        var message = await db.Messages.SingleAsync(m => m.Id == events[0].Data.GetProperty("messageId").GetGuid());
+        Assert.Equal((true, 812, 64, 2310L, "hybrid+rerank"),
+            (message.IsComplete, message.InputTokens, message.OutputTokens, message.LatencyMs, message.RagCondition));
+    }
+
+    [Fact]
+    public async Task Chat_CutAfterDelta_SavesIncompleteMessage_AndExcludesItFromNextHistory()
+    {
+        _server.OnAnswer = Script(("meta", Meta()), ("delta", new { text = "Yarım cevap" }));
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        var first = await AskAsync(client, new { message = "ilk soru" });
+        Assert.Equal("error", first[^1].Name);
+        var conversationId = first[0].Data.GetProperty("conversationId").GetGuid();
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+            var partial = await db.Messages.SingleAsync(m => m.ConversationId == conversationId && m.Role == "assistant");
+            Assert.Equal(("Yarım cevap", false, null), (partial.Content, partial.IsComplete, partial.InputTokens));
+        }
+
+        var conversation = await client.GetFromJsonAsync<JsonElement>($"/api/conversations/{conversationId}");
+        Assert.False(conversation.GetProperty("messages")[1].GetProperty("isComplete").GetBoolean());
+
+        _server.OnAnswer = Script(("meta", Meta()), ("refusal", new { reason = "not_found" }), ("done", Done()));
+        await AskAsync(client, new { message = "ikinci soru", conversationId });
+
+        var history = _server.LastAnswerRequest.GetProperty("history").EnumerateArray()
+            .Select(h => h.GetProperty("content").GetString()).ToList();
+        Assert.Equal(["ilk soru"], history);
+    }
+
+    [Fact]
+    public async Task Chat_CitationOnlyInInactiveVersion_IsNotSaved()
+    {
+        const string oldChunk = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1";
+        await using var factory = CreateFactory();
+        await AddInactiveVersionChunkAsync(factory, oldChunk);
+        _server.OnAnswer = Script(
+            ("meta", Meta()), ("citations", Citations(KnownChunk, oldChunk)), ("delta", new { text = "Cevap" }), ("done", Done()));
+        using var client = factory.CreateClient();
+
+        var events = await AskAsync(client, new { message = "soru" });
+
+        Assert.Equal("done", events[^1].Name);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+        var messageId = events[0].Data.GetProperty("messageId").GetGuid();
+        Assert.Equal([KnownChunk], await db.MessageCitations.Where(c => c.MessageId == messageId).Select(c => c.ChunkId).ToListAsync());
+    }
+
+    [Fact]
+    public async Task Chat_NoActiveVersion_SavesNoCitationsButKeepsAnswer()
+    {
+        _server.OnAnswer = Script(
+            ("meta", Meta()), ("citations", Citations(KnownChunk)), ("delta", new { text = "Cevap" }), ("done", Done()));
+        await using var factory = CreateFactory();
+        using var client = factory.CreateClient();
+
+        await WithoutActiveVersionAsync(factory, async () =>
+        {
+            var events = await AskAsync(client, new { message = "soru" });
+
+            Assert.Equal("done", events[^1].Name);
+            await using var scope = factory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+            var messageId = events[0].Data.GetProperty("messageId").GetGuid();
+            Assert.Empty(await db.MessageCitations.Where(c => c.MessageId == messageId).ToListAsync());
+            Assert.True(await db.Messages.AnyAsync(m => m.Id == messageId));
+        });
+    }
+
+    [Fact]
+    public async Task Quiz_ChunkOnlyInInactiveVersion_Returns502()
+    {
+        const string oldChunk = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2";
+        await using var factory = CreateFactory();
+        await AddInactiveVersionChunkAsync(factory, oldChunk);
+        _server.OnQuiz = QuizResponse([.. FiveQuestions().Take(4), QuizQuestion(chunkId: oldChunk)]);
+        using var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/api/quizzes", new { chapterId = FirstChapter });
+
+        Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
+    }
+
+    private static async Task AddInactiveVersionChunkAsync(WebApplicationFactory<Program> factory, string chunkId)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+        if (await db.Chunks.AnyAsync(c => c.ChunkId == chunkId))
+        {
+            return;
+        }
+
+        var version = new IndexVersion { EmbeddingModel = "external:python", Strategy = JsonSerializer.SerializeToElement(new { old = true }), IsActive = false };
+        var document = new Document
+        {
+            Repo = "old", Path = $"old/{chunkId}.md", Url = "https://learn.microsoft.com/old", Title = "Eski",
+            CommitSha = "old", ContentHash = "old",
+        };
+        db.IndexVersions.Add(version);
+        db.Documents.Add(document);
+        await db.SaveChangesAsync();
+        db.Chunks.Add(new Chunk
+        {
+            IndexVersion = version.Id, ChunkId = chunkId, DocumentId = document.Id, ContentHash = chunkId,
+            Path = document.Path, Url = document.Url, Title = "Eski", HeadingPath = "Eski", SectionAnchor = "eski",
+            ContentType = "text", CommitSha = "old", Content = "Eski içerik.",
+        });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Etkin sürümleri geçici olarak pasifleştirir; sonunda eski haline getirir.</summary>
+    private static async Task WithoutActiveVersionAsync(WebApplicationFactory<Program> factory, Func<Task> body)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OrbitNetDbContext>();
+        var activeIds = await db.IndexVersions.Where(v => v.IsActive).Select(v => v.Id).ToListAsync();
+        await db.IndexVersions.Where(v => activeIds.Contains(v.Id)).ExecuteUpdateAsync(s => s.SetProperty(v => v.IsActive, false));
+        try
+        {
+            await body();
+        }
+        finally
+        {
+            await db.IndexVersions.Where(v => activeIds.Contains(v.Id)).ExecuteUpdateAsync(s => s.SetProperty(v => v.IsActive, true));
         }
     }
 }

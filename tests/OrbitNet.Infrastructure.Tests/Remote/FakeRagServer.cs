@@ -29,6 +29,9 @@ public sealed class FakeRagServer : IAsyncDisposable
 
     public int HealthStatus { get; set; } = 200;
 
+    /// <summary><c>/health</c> gövdesindeki chunksSha256; null ise alan gönderilmez.</summary>
+    public string? ChunksSha256 { get; set; }
+
     private FakeRagServer(WebApplication app, string baseUrl)
     {
         _app = app;
@@ -54,10 +57,13 @@ public sealed class FakeRagServer : IAsyncDisposable
             server!.LastQuizRequest = (await JsonDocument.ParseAsync(ctx.Request.Body)).RootElement.Clone();
             await server.OnQuiz(ctx);
         });
-        app.MapGet("/health", (HttpContext ctx) =>
+        app.MapGet("/health", async (HttpContext ctx) =>
         {
             ctx.Response.StatusCode = server!.HealthStatus;
-            return Task.CompletedTask;
+            if (server.HealthStatus == 200)
+            {
+                await ctx.Response.WriteAsJsonAsync(server.ChunksSha256 is { } hash ? new { chunksSha256 = hash } : (object)new { });
+            }
         });
 
         await app.StartAsync();

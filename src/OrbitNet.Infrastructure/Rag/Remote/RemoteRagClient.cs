@@ -134,20 +134,33 @@ internal sealed partial class RemoteRagClient : IRagServiceHealth
         }
     }
 
-    /// <summary><c>GET /health</c>; servis 200 dönerse true.</summary>
-    public async Task<bool> IsHealthyAsync(CancellationToken ct)
+    /// <summary><c>GET /health</c>: 200 dönerse ulaşılabilir; gövdedeki <c>chunksSha256</c> okunur (yoksa null).</summary>
+    public async Task<RagServiceStatus> CheckAsync(CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(_options.HealthTimeout);
         try
         {
             using var response = await _http.GetAsync("health", timeout.Token);
-            return response.IsSuccessStatusCode;
+            if (!response.IsSuccessStatusCode)
+            {
+                return new RagServiceStatus(false, null);
+            }
+
+            try
+            {
+                var body = await response.Content.ReadFromJsonAsync<RemoteHealth>(Json, timeout.Token);
+                return new RagServiceStatus(true, body?.ChunksSha256);
+            }
+            catch (JsonException)
+            {
+                return new RagServiceStatus(true, null);
+            }
         }
         catch (Exception ex) when (IsTransportFailure(ex, ct))
         {
             LogHealthFailed(_logger, ex);
-            return false;
+            return new RagServiceStatus(false, null);
         }
     }
 

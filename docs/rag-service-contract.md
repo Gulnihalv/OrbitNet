@@ -87,12 +87,12 @@ data: {"message":"embedding sağlayıcısı zaman aşımına uğradı"}
 ### API tarafındaki davranış
 
 - `meta` istemciye iletilmez; `rewrittenQuery` ve `condition` istek başına `RagTrace`'e, `rewrittenQuery` ayrıca kullanıcı mesajına yazılır.
-- `citations.items[].quote` → mevcut atıfın `snippet` alanı. Aktif indeks sürümünde olmayan `chunkId` için uyarı loglanır, o atıf kaydedilmez; cevap kesilmez.
+- `citations.items[].quote` → mevcut atıfın `snippet` alanı. Aktif indeks sürümünde olmayan `chunkId` istemciye iletilir ama kaydedilmez ve uyarı loglanır; cevap kesilmez. Eski sürüme geri düşülmez.
 - `refusal.reason` olduğu gibi iletilir; `done` değerleri (`usage`, `latencyMs`) `RagTrace`'e de yazılır.
 - Bilinmeyen olay adları yok sayılır (ileriye dönük uyumluluk).
 - `error` olayı, `done`'dan önce biten akış, bağlantı hatası, HTTP hata kodu ya da zaman aşımı: web istemcisine
   `error` olayı (`{ "code": "rag_unavailable", "message": "Dil servisine ulaşılamadı." }`) gider. Hiç `delta` gelmediyse
-  asistan mesajı kaydedilmez; yarım cevap geldiyse o ana kadarki metin kaydedilir (mevcut davranış).
+  asistan mesajı kaydedilmez; yarım cevap geldiyse o ana kadarki metin `is_complete = false` ile kaydedilir.
 - Zaman aşımı (`Rag:Remote:Timeout`, varsayılan 30 sn) yanıt başlığı için ve ardışık iki olay arasındaki bekleme için ayrı ayrı uygulanır.
 
 ## POST /quiz
@@ -138,8 +138,37 @@ Zaman aşımı: `Rag:Remote:QuizTimeout` (varsayılan 90 sn).
 
 ## GET /health
 
-Servis hazırsa `200`. Remote modda API'nin `GET /health` ucu bu sonucu da denetler (`Rag:Remote:HealthTimeout`, varsayılan 3 sn):
-sağlıklıysa `{ "status": "Healthy", "database": "postgres", "rag": "python" }`, değilse `503`.
+Servis hazırsa `200` ve gövde:
+
+```json
+{ "chunksSha256": "9f2c…e1" }
+```
+
+`chunksSha256`: servisin yüklediği `data/chunks.jsonl` dosyasının baytlarının SHA-256'sı (küçük harf hex, 64 karakter).
+`--import-chunks` aynı değeri `index_versions.strategy` içine `chunks_sha256` olarak yazar. İkisi farklıysa Python
+başka bir parça kümesi üzerinde çalışıyordur ve atıflar bilinmeyen `chunkId`'ye düşer.
+
+API'nin `GET /health` ucu Remote modda bunu denetler (`Rag:Remote:HealthTimeout`, varsayılan 3 sn):
+
+| Durum | Yanıt |
+|---|---|
+| Python ulaşılamıyor / 200 değil | `503` |
+| Hash'ler aynı | `200 { "status": "Healthy", "database": "postgres", "rag": "python" }` |
+| Hash'ler farklı, Python hash bildirmiyor, etkin indeks sürümü yok ya da sürümde hash yok | `200 { "status": "Degraded", …, "message": "<açıklama>" }` |
+
+## Mesaj kalıcılığı
+
+Asistan mesajları `messages` tablosunda şu kolonları taşır; `done` olayından doldurulur:
+
+| Kolon | Anlam |
+|---|---|
+| `is_complete` | `false`: akış `delta`'dan sonra koptu, cevap yarım. Varsayılan `true`. |
+| `input_tokens`, `output_tokens` | `done.usage` (yarım cevapta boş) |
+| `latency_ms` | `done.latencyMs` (yarım cevapta boş) |
+| `rag_condition` | `meta.condition` |
+
+`is_complete = false` mesajlar `/answer` isteğinin `history` alanına girmez. Hiç `delta` gelmeden biten akışta
+asistan mesajı kaydedilmez. Remote modda atıf ve quiz `chunkId`'leri yalnızca etkin indeks sürümünde aranır.
 
 ## Ayarlar
 
