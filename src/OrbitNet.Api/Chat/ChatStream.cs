@@ -8,6 +8,7 @@ using OrbitNet.Core.Rag;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
 using OrbitNet.Infrastructure.Rag;
+using OrbitNet.Infrastructure.Rag.Remote;
 
 namespace OrbitNet.Api.Chat;
 
@@ -68,9 +69,13 @@ internal sealed partial class ChatStream(
 #pragma warning restore CA1031
                 {
                     LogStreamFailed(logger, ex);
-                    error = ex is HttpRequestException or AnthropicException
-                        ? new ChatErrorData("llm_unavailable", "Dil modeline ulaşılamadı.")
-                        : new ChatErrorData("internal_error", "Cevap üretilirken bir hata oluştu.");
+                    error = ex switch
+                    {
+                        RemoteRagException => new ChatErrorData("rag_unavailable", "Dil servisine ulaşılamadı."),
+                        HttpRequestException or AnthropicException =>
+                            new ChatErrorData("llm_unavailable", "Dil modeline ulaşılamadı."),
+                        _ => new ChatErrorData("internal_error", "Cevap üretilirken bir hata oluştu."),
+                    };
                 }
 
                 if (error is not null)

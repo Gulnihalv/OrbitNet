@@ -10,11 +10,18 @@ using OrbitNet.Api.Learning;
 using OrbitNet.Core.Quiz;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
+using OrbitNet.Infrastructure.Rag.Remote;
 
 namespace OrbitNet.Api.Endpoints;
 
-public static class QuizzesEndpoints
+public static partial class QuizzesEndpoints
 {
+    /// <summary>Günlük kategorisi için işaretçi tür.</summary>
+    internal sealed class QuizLog;
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Quiz servisi başarısız ({ChapterSlug}).")]
+    private static partial void LogQuizFailed(ILogger logger, Exception exception, string chapterSlug);
+
     public const int PointsPerCorrectAnswer = 10;
 
     public static IEndpointRouteBuilder MapQuizzesEndpoints(this IEndpointRouteBuilder app)
@@ -40,6 +47,7 @@ public static class QuizzesEndpoints
         ClaimsPrincipal user,
         OrbitNetDbContext db,
         IQuizGenerator generator,
+        ILogger<QuizLog> logger,
         CancellationToken ct)
     {
         var chapter = await db.Chapters.AsNoTracking().SingleOrDefaultAsync(c => c.Slug == request.ChapterId, ct);
@@ -56,7 +64,23 @@ public static class QuizzesEndpoints
                 title: "Bu bölümün quiz'i için giriş yapmalısın.", statusCode: StatusCodes.Status401Unauthorized);
         }
 
-        var drafts = await generator.GenerateAsync(new QuizRequest(chapter.Slug, QuizOptions.QuestionCount), ct);
+        var sources = await db.ChapterTasks.AsNoTracking()
+            .Where(t => t.ChapterId == chapter.Id)
+            .OrderBy(t => t.Ordinal)
+            .Select(t => new QuizSource(t.Url, t.SectionAnchor))
+            .ToListAsync(ct);
+
+        IReadOnlyList<QuizQuestionDraft> drafts;
+        try
+        {
+            drafts = await generator.GenerateAsync(new QuizRequest(chapter.Slug, QuizOptions.QuestionCount, sources), ct);
+        }
+        catch (RemoteRagException ex)
+        {
+            LogQuizFailed(logger, ex, chapter.Slug);
+            return TypedResults.Problem(title: "Quiz üretilemedi.", statusCode: StatusCodes.Status502BadGateway);
+        }
+
         var versions = await db.FindIndexVersionsAsync([.. drafts.Select(d => d.ChunkId)], ct);
         if (drafts.Count == 0 || drafts.Any(d => !versions.ContainsKey(d.ChunkId)))
         {

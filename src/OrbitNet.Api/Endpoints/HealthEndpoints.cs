@@ -1,4 +1,7 @@
+using Microsoft.Extensions.Options;
 using Npgsql;
+using OrbitNet.Infrastructure.Rag;
+using OrbitNet.Infrastructure.Rag.Remote;
 
 namespace OrbitNet.Api.Endpoints;
 
@@ -14,6 +17,8 @@ public static partial class HealthEndpoints
 
     private static async Task<IResult> CheckAsync(
         IConfiguration configuration,
+        IOptions<RagOptions> rag,
+        IServiceProvider services,
         ILogger<Program> logger,
         CancellationToken cancellationToken)
     {
@@ -32,7 +37,6 @@ public static partial class HealthEndpoints
             await connection.OpenAsync(cancellationToken);
             await using var command = new NpgsqlCommand("SELECT 1", connection);
             await command.ExecuteScalarAsync(cancellationToken);
-            return Results.Ok(new HealthResponse("Healthy", "postgres"));
         }
         catch (Exception ex) when (ex is NpgsqlException or InvalidOperationException or TimeoutException)
         {
@@ -41,10 +45,24 @@ public static partial class HealthEndpoints
                 title: "Postgres'e bağlanılamadı.",
                 statusCode: StatusCodes.Status503ServiceUnavailable);
         }
+
+        if (rag.Value.Mode != RagMode.Remote)
+        {
+            return Results.Ok(new HealthResponse("Healthy", "postgres"));
+        }
+
+        // Remote modda Python servisi de sağlıklı olmalı.
+        var client = services.GetRequiredService<IRagServiceHealth>();
+        return await client.IsHealthyAsync(cancellationToken)
+            ? Results.Ok(new HealthResponse("Healthy", "postgres", "python"))
+            : Results.Problem(
+                title: "Python RAG servisine ulaşılamadı.",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Postgres sağlık kontrolü başarısız.")]
     private static partial void LogPostgresFailed(ILogger logger, Exception exception);
 
-    public sealed record HealthResponse(string Status, string Database);
+    /// <summary><c>Rag</c> yalnızca Remote modda dolu: durumu gösterilen servis.</summary>
+    public sealed record HealthResponse(string Status, string Database, string? Rag = null);
 }
