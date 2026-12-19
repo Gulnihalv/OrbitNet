@@ -28,12 +28,6 @@
     align-items: center;
     gap: var(--space-12);
 }
-.soon {
-    font-family: var(--font-pixel);
-    font-size: 13px;
-    letter-spacing: 1px;
-    color: var(--kum-sarisi);
-}
 .kvkk {
     margin: 0;
     font-size: 12px;

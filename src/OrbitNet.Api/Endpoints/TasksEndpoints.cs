@@ -49,12 +49,13 @@ public static class TasksEndpoints
         var correct = TaskExercise.FromJson(task!.Exercise).AcceptedAnswers
             .Any(a => string.Equals(Normalize(a), answer, StringComparison.Ordinal));
 
+        var earned = 0;
         if (user.GetUserId() is { } userId)
         {
-            await RecordAsync(db, userId, chapter!, task.Key, points.Value, complete: correct, _ => { }, ct);
+            earned = await RecordAsync(db, userId, chapter!, task.Key, points.Value, complete: correct, _ => { }, ct);
         }
 
-        return TypedResults.Ok(new TaskCheckResponse(correct));
+        return TypedResults.Ok(new TaskCheckResponse(correct, earned));
     }
 
     private static async Task<IResult> HintAsync(
@@ -122,8 +123,9 @@ public static class TasksEndpoints
 
     /// <summary>
     /// Görev ilerlemesini günceller. Görev ilk kez tamamlanıyorsa puanını yazar ve bölümün bitip bitmediğine bakar.
+    /// Bu çağrıyla kazanılan puanı döndürür.
     /// </summary>
-    private static async Task RecordAsync(
+    private static async Task<int> RecordAsync(
         OrbitNetDbContext db,
         Guid userId,
         Chapter chapter,
@@ -155,18 +157,20 @@ public static class TasksEndpoints
 
         update(progress);
 
+        var earned = 0;
         if (complete && progress.Status != ProgressStatus.Completed)
         {
             var now = DateTimeOffset.UtcNow;
             progress.Status = ProgressStatus.Completed;
             progress.CompletedAt = now;
+            earned = progress.SolutionRevealed ? points.TaskWithSolution
+                : progress.HintsUsed > 0 ? points.TaskWithHint
+                : points.TaskWithoutHint;
             db.XpEvents.Add(new XpEvent
             {
                 UserId = userId,
                 Type = "task_completed",
-                Points = progress.SolutionRevealed ? points.TaskWithSolution
-                    : progress.HintsUsed > 0 ? points.TaskWithHint
-                    : points.TaskWithoutHint,
+                Points = earned,
                 RefId = $"{chapter.Slug}/{taskKey}",
                 CreatedAt = now,
             });
@@ -178,6 +182,7 @@ public static class TasksEndpoints
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+        return earned;
     }
 
     /// <summary>C# büyük-küçük harfe duyarlıdır; yalnızca boşluklar yok sayılır.</summary>

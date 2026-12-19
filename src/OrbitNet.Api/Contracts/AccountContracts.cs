@@ -1,6 +1,12 @@
 namespace OrbitNet.Api.Contracts;
 
-public sealed record MeResponse(Guid Id, string Login, string? AvatarUrl, CommunicationLevel CommunicationLevel);
+public sealed record MeResponse(
+    Guid Id, string Login, string? AvatarUrl, CommunicationLevel CommunicationLevel, LimitsResponse Limits);
+
+/// <summary>Bugünkü kalan haklar. <c>ResetsAt</c> yeni günün (Europe/Istanbul) başlangıcıdır.</summary>
+public sealed record LimitsResponse(UsageLimit Questions, UsageLimit Quizzes, DateTimeOffset ResetsAt);
+
+public sealed record UsageLimit(int Limit, int Remaining);
 
 /// <summary>Genel iletişim seviyesi: tamamlanan bölüm sayısı / toplam bölüm sayısı.</summary>
 public sealed record CommunicationLevel(int Current, int Max);

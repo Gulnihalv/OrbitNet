@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { cx } from '../../lib/cx';
-import { QUIZ_PASS_SCORE, QUIZ_QUESTION_COUNT } from '../../lib/points';
 import { Button } from '../Button/Button';
 import { RetryIcon } from '../Icon/icons';
 import { Planet, type PlanetPalette } from '../Planet/Planet';
@@ -11,7 +10,9 @@ interface QuizResultProps {
     palette: PlanetPalette;
     seed: number;
     score?: number;
-    total?: number;
+    total: number;
+    /** Geçmek için gereken doğru sayısı. */
+    pass: number;
     points?: number;
     note?: string;
     chapterTo: string;
@@ -24,7 +25,8 @@ export function QuizResult({
     palette,
     seed,
     score = 0,
-    total = QUIZ_QUESTION_COUNT,
+    total,
+    pass,
     points = 0,
     note,
     chapterTo,
@@ -46,7 +48,7 @@ export function QuizResult({
             <div className={styles.text}>
                 <span className={styles.label}>
                     {t(state === 'gecti' ? 'result.needed' : 'result.threshold', {
-                        pass: QUIZ_PASS_SCORE,
+                        pass,
                         total,
                     })}
                 </span>

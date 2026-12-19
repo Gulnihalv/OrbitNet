@@ -37,7 +37,8 @@ public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassF
     private WebApplicationFactory<Program> CreateFactory(
         string environment = "Development",
         Action<IServiceCollection>? services = null,
-        string? webRoot = null) =>
+        string? webRoot = null,
+        IReadOnlyDictionary<string, string>? settings = null) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment(environment);
@@ -45,6 +46,16 @@ public sealed partial class ApiContractTests(PostgresFixture postgres) : IClassF
             builder.UseSetting("Llm:Model", "test-model");
             builder.UseSetting("ConnectionStrings:Postgres", postgres.ConnectionString);
             builder.UseSetting("Content:ChaptersPath", TestContent.ChaptersPath);
+            builder.UseSetting("Limits:Secret", TestContent.Secret);
+            // Limit testleri kendi değerlerini verir; diğer testler günlük hakka takılmasın.
+            builder.UseSetting("Limits:AnonymousQuestionsPerDay", "10000");
+            builder.UseSetting("Limits:AnonymousQuizzesPerDay", "10000");
+            builder.UseSetting("Limits:UserQuestionsPerDay", "10000");
+            builder.UseSetting("Limits:UserQuizzesPerDay", "10000");
+            foreach (var (key, value) in settings ?? new Dictionary<string, string>())
+            {
+                builder.UseSetting(key, value);
+            }
             if (webRoot is not null)
             {
                 builder.UseSetting(WebHostDefaults.WebRootKey, webRoot);

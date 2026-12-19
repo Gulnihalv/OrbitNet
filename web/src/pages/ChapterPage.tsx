@@ -26,7 +26,6 @@ import {
     type ExerciseState,
 } from '../lib/exercise';
 import { planetState } from '../lib/planetState';
-import { QUIZ_PASS_SCORE, QUIZ_QUESTION_COUNT, TASK_POINTS } from '../lib/points';
 import { taskState } from '../lib/taskState';
 import { usePhone } from '../lib/useMediaQuery';
 import { CompletionScene } from './learning/CompletionScene';
@@ -161,12 +160,12 @@ function ChapterView({ slug }: { slug: string }) {
                         <section className={styles.quizCard}>
                             <div>
                                 <span className={shared.eyebrow}>
-                                    {t('chapter.quizEyebrow', { count: QUIZ_QUESTION_COUNT })}
+                                    {t('chapter.quizEyebrow', { count: data.quiz.questionCount })}
                                 </span>
                                 <p className={styles.quizText}>
                                     {t('chapter.quizText', {
-                                        pass: QUIZ_PASS_SCORE,
-                                        count: QUIZ_QUESTION_COUNT,
+                                        pass: data.quiz.passScore,
+                                        count: data.quiz.questionCount,
                                     })}
                                 </p>
                             </div>
@@ -239,18 +238,15 @@ function TaskPanel({
         }
     }
 
-    function award() {
-        if (!signedIn || task.progress?.status === 'completed') return undefined;
-        if (task.progress?.solutionRevealed) return TASK_POINTS.withSolution;
-        const hinted = exercise.hints.length > 0 || (task.progress?.hintsUsed ?? 0) > 0;
-        return hinted ? TASK_POINTS.withHint : TASK_POINTS.plain;
-    }
-
+    // Kazanılan puanı sunucu söyler; girişsizde ve daha önce tamamlanmış görevde 0 gelir.
     const check = () =>
         send(async () => {
-            const points = award();
-            const { correct } = await checkTask(slug, task.key, exercise.value);
-            dispatch({ type: 'checked', correct, award: points });
+            const { correct, pointsEarned } = await checkTask(slug, task.key, exercise.value);
+            dispatch({
+                type: 'checked',
+                correct,
+                award: pointsEarned > 0 ? pointsEarned : undefined,
+            });
         });
 
     const hint = () =>

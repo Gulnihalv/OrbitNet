@@ -8,4 +8,7 @@ public sealed class QuizOptions
 
     /// <summary>Quiz'i geçmek için gereken en az doğru cevap sayısı.</summary>
     public int PassScore { get; set; } = 3;
+
+    internal Contracts.QuizRules ToRules() =>
+        new(QuestionCount, PassScore, Endpoints.QuizzesEndpoints.PointsPerCorrectAnswer);
 }

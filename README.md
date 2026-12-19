@@ -40,7 +40,24 @@ dotnet user-secrets set "Llm:ApiKey" "<anahtar>" --project src/OrbitNet.Api
 dotnet user-secrets set "Llm:Provider" "Anthropic" --project src/OrbitNet.Api
 ```
 
-Yayında bunlar ortam değişkeni olarak verilir (`Llm__ApiKey`, `ConnectionStrings__Postgres`).
+GitHub girişi (Development dışında) için bir [GitHub OAuth uygulaması](https://github.com/settings/developers) oluştur;
+callback adresi `https://<alan-adı>/auth/callback` olmalı. Development'ta giriş yoktur, herkes sabit test kullanıcısıdır.
+
+```bash
+dotnet user-secrets set "Auth:GitHub:ClientId" "<id>" --project src/OrbitNet.Api
+dotnet user-secrets set "Auth:GitHub:ClientSecret" "<secret>" --project src/OrbitNet.Api
+```
+
+`Limits:Secret`, girişsiz çerezi imzalar ve IP özetine tuz olur; Development dışında zorunludur
+(uzun, rastgele bir değer; değiştirilirse girişsiz kimlikler sıfırlanır).
+
+Yayında bunlar ortam değişkeni olarak verilir (`Llm__ApiKey`, `ConnectionStrings__Postgres`,
+`Auth__GitHub__ClientId`, `Auth__GitHub__ClientSecret`, `Limits__Secret`).
+
+TLS'i bir ters vekil sonlandırıyorsa `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` verilmelidir; yoksa GitHub'a giden
+`redirect_uri` `http://` olur ve girişsiz limit herkesi vekilin IP'si olarak görür.
+
+Günlük haklar `Limits:*`, global bütçe sigortası `Budget:*` ayarlarındadır (`appsettings.json`).
 
 ### 4. Çalıştır
 

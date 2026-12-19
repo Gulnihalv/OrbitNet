@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using OrbitNet.Api.Auth;
 using OrbitNet.Api.Chat;
 using OrbitNet.Api.Contracts;
+using OrbitNet.Api.Limits;
 using OrbitNet.Core.Rag;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
@@ -32,7 +34,9 @@ public static class ChatEndpoints
         group.MapPost("/chat", AskAsync)
             .WithName("Chat")
             .ProducesValidationProblem()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
         group.MapGet("/conversations", ListConversationsAsync)
             .WithName("ListConversations")
             .RequireAuthorization()
@@ -47,9 +51,14 @@ public static class ChatEndpoints
 
     private static async Task<IResult> AskAsync(
         ChatRequest request,
+        HttpContext http,
         ClaimsPrincipal user,
         OrbitNetDbContext db,
         ChatStream stream,
+        UsageLimiter limiter,
+        BudgetGuard budget,
+        AnonymousIdentity anonymous,
+        DayWindow day,
         CancellationToken ct)
     {
         var question = request.Message?.Trim();
@@ -72,19 +81,39 @@ public static class ChatEndpoints
         }
 
         var userId = user.GetUserId();
+        if (request.ConversationId is { } requested
+            && await FindAccessibleAsync(db, requested, userId, ct) is null)
+        {
+            return ConversationNotFound();
+        }
+
+        // Kota ve bütçe, hiçbir şey kaydedilmeden önce denetlenir; 404 ve 400 hak harcamaz.
+        if (await budget.IsExhaustedAsync(ct))
+        {
+            http.Response.Headers.RetryAfter = day.SecondsUntilReset().ToString(CultureInfo.InvariantCulture);
+            return TypedResults.Problem(
+                title: "Bugünkü toplam soru kapasitesi doldu. Yarın tekrar dene.",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                extensions: new Dictionary<string, object?> { ["code"] = "daily_budget" });
+        }
+
+        if (await limiter.TryConsumeAsync(http, user, UsageLimiter.QuestionKind, ct) is null)
+        {
+            http.Response.Headers.RetryAfter = day.SecondsUntilReset().ToString(CultureInfo.InvariantCulture);
+            return TypedResults.Problem(
+                title: "Bugünkü soru hakkın doldu.",
+                statusCode: StatusCodes.Status429TooManyRequests,
+                extensions: new Dictionary<string, object?> { ["code"] = "daily_limit" });
+        }
+
         var history = new List<ChatTurn>();
         Guid conversationId;
 
-        if (request.ConversationId is { } requested)
+        if (request.ConversationId is { } existing)
         {
-            if (await FindAccessibleAsync(db, requested, userId, ct) is null)
-            {
-                return ConversationNotFound();
-            }
-
-            conversationId = requested;
+            conversationId = existing;
             history = await db.Messages
-                .Where(m => m.ConversationId == requested && m.Content != "" && m.IsComplete)
+                .Where(m => m.ConversationId == existing && m.Content != "" && m.IsComplete)
                 .OrderByDescending(m => m.CreatedAt)
                 .Take(HistoryMessageCount)
                 .OrderBy(m => m.CreatedAt)
@@ -98,6 +127,8 @@ public static class ChatEndpoints
             {
                 Id = conversationId,
                 UserId = userId,
+                // Giriş yapılınca bu sohbet kullanıcıya bağlanır.
+                AnonId = userId is null ? anonymous.GetOrCreate(http) : null,
                 ChapterId = chapterId,
                 CreatedAt = DateTimeOffset.UtcNow,
             });

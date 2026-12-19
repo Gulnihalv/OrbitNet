@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using OrbitNet.Api.Auth;
 using OrbitNet.Api.Contracts;
 using OrbitNet.Api.Learning;
+using OrbitNet.Api.Limits;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
 
@@ -24,7 +25,8 @@ public static class MeEndpoints
         return app;
     }
 
-    private static async Task<IResult> GetMeAsync(ClaimsPrincipal user, OrbitNetDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetMeAsync(
+        HttpContext http, ClaimsPrincipal user, OrbitNetDbContext db, UsageLimiter limiter, CancellationToken ct)
     {
         var userId = user.GetUserId();
         var me = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId, ct);
@@ -37,7 +39,11 @@ public static class MeEndpoints
         var total = await db.Chapters.CountAsync(ct);
 
         return TypedResults.Ok(new MeResponse(
-            me.Id, me.GithubLogin, me.AvatarUrl, new CommunicationLevel(completed, total)));
+            me.Id,
+            me.GithubLogin,
+            me.AvatarUrl,
+            new CommunicationLevel(completed, total),
+            await limiter.GetAsync(http, user, ct)));
     }
 
     private static async Task<IResult> GetProgressAsync(

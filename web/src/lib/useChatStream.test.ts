@@ -38,6 +38,15 @@ describe('useChatStream', () => {
         expect(await run()).toMatchObject([{ data: { code: 'network' } }]);
     });
 
+    it('503 yalnızca sunucu bütçe sigortası dediyse budget, aksi hâlde network verir', async () => {
+        respondWith('{"code":"daily_budget"}', 503);
+        expect(await run()).toMatchObject([{ data: { code: 'budget' } }]);
+        respondWith('{"code":"baska"}', 503);
+        expect(await run()).toMatchObject([{ data: { code: 'network' } }]);
+        respondWith('<html>bad gateway</html>', 503);
+        expect(await run()).toMatchObject([{ data: { code: 'network' } }]);
+    });
+
     it('iptal edilen akıştan olay gelmez', async () => {
         vi.stubGlobal(
             'fetch',

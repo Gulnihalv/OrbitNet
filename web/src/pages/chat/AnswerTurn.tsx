@@ -16,9 +16,19 @@ interface AnswerTurnProps {
     onStop: () => void;
     /** Yalnızca sohbetin bir bölümü varsa. */
     onQuiz?: () => void;
+    /** Limit dolunca girişsize giriş önerilir; girişli kullanıcı için yapabileceği bir şey yoktur. */
+    signedIn: boolean;
 }
 
-export function AnswerTurn({ turn, voice, onCite, onRetry, onStop, onQuiz }: AnswerTurnProps) {
+export function AnswerTurn({
+    turn,
+    voice,
+    onCite,
+    onRetry,
+    onStop,
+    onQuiz,
+    signedIn,
+}: AnswerTurnProps) {
     const { t } = useTranslation();
     const [rating, setRating] = useState<1 | -1>();
     const [feedbackFailed, setFeedbackFailed] = useState(false);
@@ -74,17 +84,23 @@ export function AnswerTurn({ turn, voice, onCite, onRetry, onStop, onQuiz }: Ans
                 </Notice>
             )}
             {turn.status === 'error' && (
-                <Notice tone="hata" live action={retry}>
+                <Notice tone="hata" live action={turn.errorCode === 'budget' ? undefined : retry}>
                     {t(
                         turn.errorCode === 'llm_unavailable'
                             ? 'chat.errorLlm'
-                            : 'chat.errorGeneric',
+                            : turn.errorCode === 'budget'
+                              ? 'chat.budget'
+                              : 'chat.errorGeneric',
                     )}
                 </Notice>
             )}
             {turn.status === 'limit' && (
-                <Notice tone="limit" live action={{ label: t('chat.limitAction'), to: '/giris' }}>
-                    {t('chat.limit')}
+                <Notice
+                    tone="limit"
+                    live
+                    action={signedIn ? undefined : { label: t('chat.limitAction'), to: '/giris' }}
+                >
+                    {t(signedIn ? 'chat.limitSignedIn' : 'chat.limit')}
                 </Notice>
             )}
         </>

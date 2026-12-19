@@ -34,6 +34,8 @@ export const detail = (
     unlockRule: null,
     planet: { seed: 1, palette: 'ice' },
     progress: null,
+    quiz: { questionCount: 5, passScore: 3, pointsPerCorrectAnswer: 10 },
+    completionPoints: null,
     tasks: [1, 2, 3].map((n) => ({
         key: `gorev-${n}`,
         goal: `Hedef ${n}`,
@@ -47,6 +49,12 @@ export const detail = (
     ...extra,
 });
 
+const limitsBody: Schemas['LimitsResponse'] = {
+    questions: { limit: 30, remaining: 24 },
+    quizzes: { limit: 5, remaining: 5 },
+    resetsAt: '2030-01-10T21:00:00Z',
+};
+
 /** Yol → cevap. Anahtar "YÖNTEM /yol" ya da yalnızca yoldur; eşleşmeyen istek 404 alır. */
 export function stubApi(routes: Record<string, Handler>, { signedIn = true } = {}) {
     const fetch = vi.fn(async (...[path, init]: [string, RequestInit?]) => {
@@ -54,9 +62,15 @@ export function stubApi(routes: Record<string, Handler>, { signedIn = true } = {
         if (handler) return handler(init?.body && JSON.parse(init.body as string));
         if (path === '/api/me') {
             return signedIn
-                ? Response.json({ login: 'astronot', communicationLevel: { current: 0, max: 3 } })
+                ? Response.json({
+                      login: 'astronot',
+                      avatarUrl: null,
+                      communicationLevel: { current: 0, max: 3 },
+                      limits: limitsBody,
+                  })
                 : new Response(null, { status: 401 });
         }
+        if (path === '/api/limits') return Response.json(limitsBody);
         return new Response(null, { status: 404 });
     });
     vi.stubGlobal('fetch', fetch);

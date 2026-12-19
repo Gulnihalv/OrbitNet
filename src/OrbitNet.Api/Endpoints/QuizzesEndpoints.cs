@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Text.Json;
@@ -7,6 +8,7 @@ using OrbitNet.Api.Auth;
 using OrbitNet.Api.Contracts;
 using OrbitNet.Api.Data;
 using OrbitNet.Api.Learning;
+using OrbitNet.Api.Limits;
 using OrbitNet.Core.Quiz;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
@@ -33,6 +35,7 @@ public static partial class QuizzesEndpoints
             .Produces<QuizResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status502BadGateway);
         group.MapPost("/{id:guid}/answers", AnswerAsync)
             .WithName("AnswerQuizQuestion")
@@ -45,10 +48,14 @@ public static partial class QuizzesEndpoints
 
     private static async Task<IResult> CreateAsync(
         CreateQuizRequest request,
+        HttpContext http,
         ClaimsPrincipal user,
         OrbitNetDbContext db,
         IQuizGenerator generator,
         IOptions<RagOptions> rag,
+        IOptions<QuizOptions> quizOptions,
+        UsageLimiter limiter,
+        DayWindow day,
         ILogger<QuizLog> logger,
         CancellationToken ct)
     {
@@ -66,6 +73,16 @@ public static partial class QuizzesEndpoints
                 title: "Bu bölümün quiz'i için giriş yapmalısın.", statusCode: StatusCodes.Status401Unauthorized);
         }
 
+        var usage = await limiter.TryConsumeAsync(http, user, UsageLimiter.QuizKind, ct);
+        if (usage is null)
+        {
+            http.Response.Headers.RetryAfter = day.SecondsUntilReset().ToString(CultureInfo.InvariantCulture);
+            return TypedResults.Problem(
+                title: "Bugünkü quiz hakkın doldu.",
+                statusCode: StatusCodes.Status429TooManyRequests,
+                extensions: new Dictionary<string, object?> { ["code"] = "daily_limit" });
+        }
+
         var sources = await db.ChapterTasks.AsNoTracking()
             .Where(t => t.ChapterId == chapter.Id)
             .OrderBy(t => t.Ordinal)
@@ -80,12 +97,15 @@ public static partial class QuizzesEndpoints
         catch (RemoteRagException ex)
         {
             LogQuizFailed(logger, ex, chapter.Slug);
+            // Üretilemeyen quiz hak harcamaz.
+            await limiter.RefundAsync(usage, CancellationToken.None);
             return TypedResults.Problem(title: "Quiz üretilemedi.", statusCode: StatusCodes.Status502BadGateway);
         }
 
         var versions = await db.FindIndexVersionsAsync([.. drafts.Select(d => d.ChunkId)], rag.Value.Mode == RagMode.Remote, ct);
         if (drafts.Count == 0 || drafts.Any(d => !versions.ContainsKey(d.ChunkId)))
         {
+            await limiter.RefundAsync(usage, CancellationToken.None);
             return TypedResults.Problem(title: "Quiz üretilemedi.", statusCode: StatusCodes.Status502BadGateway);
         }
 
@@ -117,7 +137,8 @@ public static partial class QuizzesEndpoints
         return TypedResults.Ok(new QuizResponse(
             quiz.Id,
             chapter.Slug,
-            [.. questions.Select((q, i) => new QuizQuestionResponse(q.Id, q.Question, drafts[i].Options))]));
+            [.. questions.Select((q, i) => new QuizQuestionResponse(q.Id, q.Question, drafts[i].Options))],
+            quizOptions.Value.ToRules()));
     }
 
     private static async Task<IResult> AnswerAsync(
@@ -228,7 +249,12 @@ public static partial class QuizzesEndpoints
         await transaction.CommitAsync(ct);
 
         return TypedResults.Ok(new QuizAnswerResponse(
-            isCorrect, question.CorrectIndex, question.Explanation, question.SourceQuote, summary));
+            isCorrect,
+            question.CorrectIndex,
+            question.Explanation,
+            question.SourceQuote,
+            summary,
+            isCorrect && userId is not null ? PointsPerCorrectAnswer : 0));
     }
 
     /// <summary>Tek ifade: aynı bölümün iki quiz'i aynı anda bitse de en iyi skor ezilmez.</summary>

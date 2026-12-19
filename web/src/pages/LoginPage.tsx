@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { useChapters } from '../api/client';
 import { LoginPanel } from '../components/LoginPanel/LoginPanel';
 import { Planet } from '../components/Planet/Planet';
@@ -10,6 +11,9 @@ import styles from './pages.module.css';
 export function LoginPage() {
     const { t } = useTranslation();
     const chapters = useChapters();
+    const [params] = useSearchParams();
+    // Girişten sonra sohbete dönülür; girişsiz başlanan sohbet orada görünür.
+    const returnUrl = params.get('returnUrl') ?? '/sohbet';
 
     return (
         <Shell>
@@ -38,7 +42,7 @@ export function LoginPage() {
                         })}
                     </ul>
                 </div>
-                <LoginPanel />
+                <LoginPanel returnUrl={returnUrl} />
             </div>
         </Shell>
     );

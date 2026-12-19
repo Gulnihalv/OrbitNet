@@ -1,9 +1,9 @@
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Authentication;
 using OrbitNet.Api;
 using OrbitNet.Api.Auth;
 using OrbitNet.Api.Chat;
 using OrbitNet.Api.Endpoints;
+using OrbitNet.Api.Limits;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Llm;
 using OrbitNet.Infrastructure.Rag;
@@ -27,19 +27,31 @@ builder.Services.AddOrbitNetOpenApi();
 // Sayılar OpenAPI'de "integer | string" yerine yalnızca sayı görünsün.
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
-// Sabit test kullanıcısı yalnızca Development'ta kayıtlıdır.
-var authScheme = builder.Environment.IsDevelopment()
-    ? DevAuthenticationHandler.SchemeName
-    : AnonymousAuthenticationHandler.SchemeName;
-var authentication = builder.Services.AddAuthentication(authScheme);
-if (builder.Environment.IsDevelopment())
-{
-    authentication.AddScheme<AuthenticationSchemeOptions, DevAuthenticationHandler>(authScheme, null);
-}
-else
-{
-    authentication.AddScheme<AuthenticationSchemeOptions, AnonymousAuthenticationHandler>(authScheme, null);
-}
+// Development'ta sabit test kullanıcısı; diğer ortamlarda çerez + GitHub OAuth.
+builder.Services.AddOrbitNetAuth(builder.Configuration, builder.Environment);
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOptions<LimitsOptions>()
+    .Bind(builder.Configuration.GetSection(LimitsOptions.SectionName))
+    .PostConfigure(o =>
+    {
+        // Geliştirmede anahtar istenmez; yayında zorunludur (aşağıdaki doğrulama).
+        if (builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(o.Secret))
+        {
+            o.Secret = "development-only-secret";
+        }
+    })
+    .Validate(o => !string.IsNullOrWhiteSpace(o.Secret), "Limits:Secret ayarlanmalı (user-secrets ya da Limits__Secret).")
+    .Validate(
+        o => o.AnonymousQuestionsPerDay >= 0 && o.AnonymousQuizzesPerDay >= 0
+            && o.UserQuestionsPerDay >= 0 && o.UserQuizzesPerDay >= 0,
+        "Limits: günlük haklar negatif olamaz.")
+    .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZone, out _), "Limits:TimeZone geçerli bir saat dilimi olmalı.")
+    .ValidateOnStart();
+builder.Services.Configure<BudgetOptions>(builder.Configuration.GetSection(BudgetOptions.SectionName));
+builder.Services.AddSingleton<DayWindow>();
+builder.Services.AddScoped<UsageLimiter>();
+builder.Services.AddScoped<BudgetGuard>();
 
 builder.Services.AddAuthorization();
 
@@ -66,6 +78,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHealthEndpoints();
+app.MapAuthEndpoints();
+app.MapLimitsEndpoints();
 app.MapChatEndpoints();
 app.MapChaptersEndpoints();
 app.MapTasksEndpoints();

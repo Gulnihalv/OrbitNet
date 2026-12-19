@@ -5,13 +5,16 @@ import { cx } from '../../lib/cx';
 import { useTheme } from '../../lib/theme';
 import { Button } from '../Button/Button';
 import { ChapterMeter } from '../ChapterMeter/ChapterMeter';
-import { MenuIcon, MoonIcon, SunIcon } from '../Icon/icons';
+import { LogoutIcon, MenuIcon, MoonIcon, SunIcon } from '../Icon/icons';
 import styles from './TopBar.module.css';
 
 interface TopBarProps {
     compact?: boolean;
     signedIn: boolean;
     initial?: string;
+    avatarUrl?: string | null;
+    /** Verilmezse çıkış düğmesi çıkmaz. */
+    onLogout?: () => void;
     /** Bölüm sayısı henüz bilinmiyorsa ölçer çizilmez. */
     progress?: { done: number; total: number };
     /** API döndürmüyorsa gösterilmez. */
@@ -25,6 +28,8 @@ export function TopBar({
     compact,
     signedIn,
     initial,
+    avatarUrl,
+    onLogout,
     progress,
     remaining,
     onMenu,
@@ -65,9 +70,26 @@ export function TopBar({
                     {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
                 </button>
                 {signedIn ? (
-                    <Link className={styles.profile} to="/gunluk" aria-label={t('nav.profile')}>
-                        {initial}
-                    </Link>
+                    <>
+                        <Link className={styles.profile} to="/gunluk" aria-label={t('nav.profile')}>
+                            {avatarUrl ? (
+                                <img className={styles.avatar} src={avatarUrl} alt="" />
+                            ) : (
+                                initial
+                            )}
+                        </Link>
+                        {onLogout && (
+                            <button
+                                type="button"
+                                className={styles.themeButton}
+                                aria-label={t('nav.logout')}
+                                title={t('nav.logout')}
+                                onClick={onLogout}
+                            >
+                                <LogoutIcon />
+                            </button>
+                        )}
+                    </>
                 ) : (
                     <Button variant="ikincil" to="/giris">
                         {t('nav.login')}

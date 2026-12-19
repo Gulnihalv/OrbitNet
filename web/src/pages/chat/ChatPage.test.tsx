@@ -28,13 +28,28 @@ const ANSWER = sse(
     ['done', { usage: { inputTokens: 0, outputTokens: 0 }, latencyMs: 1 }],
 );
 
-function stubApi({ signedIn = false, chat = ANSWER } = {}) {
+const LIMITS = {
+    questions: { limit: 30, remaining: 24 },
+    quizzes: { limit: 5, remaining: 5 },
+    resetsAt: '2030-01-10T21:00:00Z',
+};
+
+function stubApi({
+    signedIn = false,
+    chat = ANSWER,
+}: { signedIn?: boolean; chat?: string | Response } = {}) {
     const fetch = vi.fn(async (...[path]: [string, RequestInit?]) => {
-        if (path === '/api/chat') return new Response(chat);
+        if (path === '/api/chat') return typeof chat === 'string' ? new Response(chat) : chat;
         if (path.endsWith('/feedback')) return new Response(null, { status: 204 });
+        if (path === '/api/limits') return Response.json(LIMITS);
         if (path === '/api/me') {
             return signedIn
-                ? Response.json({ login: 'astronot', communicationLevel: { current: 1, max: 3 } })
+                ? Response.json({
+                      login: 'astronot',
+                      avatarUrl: null,
+                      communicationLevel: { current: 1, max: 3 },
+                      limits: LIMITS,
+                  })
                 : new Response(null, { status: 401 });
         }
         if (path.startsWith('/api/chapters/')) return new Response(null, { status: 404 });
@@ -97,6 +112,7 @@ describe('Sohbet', () => {
         ['refusal', { reason: 'no_results' }, tr.chat.refusal],
         ['error', { code: 'llm_unavailable', message: '' }, tr.chat.errorLlm],
         ['error', { code: 'limit', message: '' }, tr.chat.limit],
+        ['error', { code: 'budget', message: '' }, tr.chat.budget],
     ])('%s olayında uyarı gösterir', async (event, data, text) => {
         // Sunucu "refusal" ardından "done" gönderir.
         stubApi({

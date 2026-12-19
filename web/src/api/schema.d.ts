@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/chat": {
         parameters: {
             query?: never;
@@ -271,6 +287,9 @@ export interface components {
             planet: components["schemas"]["Planet"];
             tasks: components["schemas"]["ChapterTaskResponse"][];
             progress: null | components["schemas"]["ChapterProgressResponse"];
+            quiz: components["schemas"]["QuizRules"];
+            /** Format: int32 */
+            completionPoints: null | number;
         };
         ChapterProgressResponse: {
             status: string;
@@ -435,12 +454,19 @@ export interface components {
             /** Format: int32 */
             chunks: number;
         };
+        LimitsResponse: {
+            questions: components["schemas"]["UsageLimit"];
+            quizzes: components["schemas"]["UsageLimit"];
+            /** Format: date-time */
+            resetsAt: string;
+        };
         MeResponse: {
             /** Format: uuid */
             id: string;
             login: string;
             avatarUrl: null | string;
             communicationLevel: components["schemas"]["CommunicationLevel"];
+            limits: components["schemas"]["LimitsResponse"];
         };
         MessageResponse: {
             /** Format: uuid */
@@ -519,6 +545,8 @@ export interface components {
             explanation: string;
             sourceQuote: string;
             attempt: null | components["schemas"]["QuizAttemptSummary"];
+            /** Format: int32 */
+            pointsEarned: number;
         };
         QuizAttemptSummary: {
             /** Format: int32 */
@@ -540,6 +568,15 @@ export interface components {
             id: string;
             chapterId: string;
             questions: components["schemas"]["QuizQuestionResponse"][];
+            rules: components["schemas"]["QuizRules"];
+        };
+        QuizRules: {
+            /** Format: int32 */
+            questionCount: number;
+            /** Format: int32 */
+            passScore: number;
+            /** Format: int32 */
+            pointsPerCorrectAnswer: number;
         };
         StatsResponse: {
             index: components["schemas"]["IndexStats"];
@@ -550,6 +587,8 @@ export interface components {
         };
         TaskCheckResponse: {
             correct: boolean;
+            /** Format: int32 */
+            pointsEarned: number;
         };
         TaskHintRequest: {
             /** Format: int32 */
@@ -565,6 +604,12 @@ export interface components {
             /** Format: int32 */
             hintsUsed: number;
             solutionRevealed: boolean;
+        };
+        UsageLimit: {
+            /** Format: int32 */
+            limit: number;
+            /** Format: int32 */
+            remaining: number;
         };
     };
     responses: never;
@@ -590,6 +635,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LimitsResponse"];
+                };
             };
         };
     };
@@ -626,6 +691,24 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -890,6 +973,15 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
