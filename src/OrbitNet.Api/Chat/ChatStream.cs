@@ -2,18 +2,20 @@ using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Anthropic.Exceptions;
+using Microsoft.Extensions.Options;
 using OrbitNet.Api.Contracts;
 using OrbitNet.Api.Data;
 using OrbitNet.Core.Rag;
 using OrbitNet.Infrastructure.Data;
 using OrbitNet.Infrastructure.Data.Entities;
 using OrbitNet.Infrastructure.Rag;
+using OrbitNet.Infrastructure.Rag.Remote;
 
 namespace OrbitNet.Api.Chat;
 
 /// <summary>RAG olaylarını SSE olaylarına çevirir ve asistan cevabını kaydeder.</summary>
 internal sealed partial class ChatStream(
-    IRagPipeline pipeline, OrbitNetDbContext db, RagTrace trace, ILogger<ChatStream> logger)
+    IRagPipeline pipeline, OrbitNetDbContext db, RagTrace trace, IOptions<RagOptions> rag, ILogger<ChatStream> logger)
 {
     public async IAsyncEnumerable<SseItem<object>> StreamAsync(
         RagQuery query, Message userMessage, Guid assistantMessageId, [EnumeratorCancellation] CancellationToken ct)
@@ -53,7 +55,7 @@ internal sealed partial class ChatStream(
                             break;
                         case DoneEvent e:
                             // "done" gelen istemci hemen geri bildirim gönderebilsin diye önce kaydedilir.
-                            await SaveAsync(userMessage, assistantMessageId, answer.ToString(), citations, ct);
+                            await SaveAsync(userMessage, assistantMessageId, answer.ToString(), citations, e, ct);
                             saved = true;
                             item = Item("done", new ChatDoneData(new ChatUsage(e.InputTokens, e.OutputTokens), e.LatencyMs));
                             break;
@@ -68,9 +70,13 @@ internal sealed partial class ChatStream(
 #pragma warning restore CA1031
                 {
                     LogStreamFailed(logger, ex);
-                    error = ex is HttpRequestException or AnthropicException
-                        ? new ChatErrorData("llm_unavailable", "Dil modeline ulaşılamadı.")
-                        : new ChatErrorData("internal_error", "Cevap üretilirken bir hata oluştu.");
+                    error = ex switch
+                    {
+                        RemoteRagException => new ChatErrorData("rag_unavailable", "Dil servisine ulaşılamadı."),
+                        HttpRequestException or AnthropicException =>
+                            new ChatErrorData("llm_unavailable", "Dil modeline ulaşılamadı."),
+                        _ => new ChatErrorData("internal_error", "Cevap üretilirken bir hata oluştu."),
+                    };
                 }
 
                 if (error is not null)
@@ -102,7 +108,7 @@ internal sealed partial class ChatStream(
     {
         try
         {
-            await SaveAsync(userMessage, assistantMessageId, content, citations, CancellationToken.None);
+            await SaveAsync(userMessage, assistantMessageId, content, citations, null, CancellationToken.None);
         }
 #pragma warning disable CA1031 // finally içinden fırlatmak asıl hatayı gizler.
         catch (Exception ex)
@@ -117,6 +123,7 @@ internal sealed partial class ChatStream(
         Guid assistantMessageId,
         string content,
         IReadOnlyList<Citation> citations,
+        DoneEvent? done,
         CancellationToken ct)
     {
         userMessage.RewrittenQuery = trace.RewrittenQuery;
@@ -128,9 +135,16 @@ internal sealed partial class ChatStream(
             Role = "assistant",
             Content = content,
             CreatedAt = DateTimeOffset.UtcNow,
+            // Done olayı gelmeden kaydedilen cevap yarıda kalmıştır.
+            IsComplete = done is not null,
+            InputTokens = done?.InputTokens,
+            OutputTokens = done?.OutputTokens,
+            LatencyMs = done?.LatencyMs,
+            RagCondition = trace.Condition,
         });
 
-        var versions = await db.FindIndexVersionsAsync([.. citations.Select(c => c.ChunkId)], ct);
+        var versions = await db.FindIndexVersionsAsync(
+            [.. citations.Select(c => c.ChunkId)], rag.Value.Mode == RagMode.Remote, ct);
         foreach (var citation in citations.DistinctBy(c => c.ChunkId))
         {
             if (!versions.TryGetValue(citation.ChunkId, out var version))

@@ -27,6 +27,7 @@ describe('turns', () => {
             role,
             content,
             createdAt: '2026-12-14T00:00:00Z',
+            isComplete: true,
             citations: [],
         });
         const turns = turnsFromMessages([
@@ -37,5 +38,37 @@ describe('turns', () => {
             message('e', 'assistant', 'cevap'),
         ]);
         expect(turns.map((t) => t.status)).toEqual(['refusal', 'error', 'done']);
+    });
+
+    it('geçmişte yarım kalan cevap kesildi olarak işaretlenir', () => {
+        const turns = turnsFromMessages([
+            {
+                id: 'a',
+                role: 'user',
+                content: 'soru',
+                createdAt: '2026-12-14T00:00:00Z',
+                isComplete: true,
+                citations: [],
+            },
+            {
+                id: 'b',
+                role: 'assistant',
+                content: 'yarım',
+                createdAt: '2026-12-14T00:00:01Z',
+                isComplete: false,
+                citations: [],
+            },
+        ]);
+        expect(turns[0]).toMatchObject({ answer: 'yarım', interrupted: true });
+    });
+
+    it('delta sonrası gelen hata cevabı kesildi olarak işaretler; deltasız hata işaretlemez', () => {
+        const error = { type: 'error', data: { code: 'rag_unavailable', message: 'x' } } as const;
+        const partial = applyEvent(
+            applyEvent(newTurn('1', 's'), { type: 'delta', data: { text: 'yarım' } }),
+            error,
+        );
+        expect(partial).toMatchObject({ status: 'error', interrupted: true });
+        expect(applyEvent(newTurn('2', 's'), error).interrupted).toBe(false);
     });
 });

@@ -84,7 +84,7 @@ public static class ChatEndpoints
 
             conversationId = requested;
             history = await db.Messages
-                .Where(m => m.ConversationId == requested && m.Content != "")
+                .Where(m => m.ConversationId == requested && m.Content != "" && m.IsComplete)
                 .OrderByDescending(m => m.CreatedAt)
                 .Take(HistoryMessageCount)
                 .OrderBy(m => m.CreatedAt)
@@ -203,6 +203,7 @@ public static class ChatEndpoints
                 m.Role,
                 m.Content,
                 m.CreatedAt,
+                m.IsComplete,
                 [.. byMessage[m.Id]
                     .OrderBy(c => c.Rank)
                     .Select(c => new Citation(c.Rank, c.ChunkId, c.Title, c.HeadingPath, c.Url, Snippet(c.Content)))]))]));

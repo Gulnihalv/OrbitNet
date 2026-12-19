@@ -82,6 +82,7 @@
     "note": "Cevaplar yalnızca resmi EF Core 10 dokümanına dayanır; her iddianın kaynağı yanında.",
     "stop": "Durdur",
     "stopped": "Cevabı durdurdun.",
+    "interrupted": "Cevap yarıda kesildi.",
     "helpful": "Faydalı",
     "notHelpful": "Faydalı değil",
     "feedbackThanks": "Geri bildirimin kaydedildi.",
